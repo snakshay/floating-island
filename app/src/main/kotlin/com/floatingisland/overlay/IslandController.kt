@@ -355,21 +355,6 @@ class IslandController(
         afterRouter()
     }
 
-    /** Suppression applies only with the helper connected and `hideWhileAppOpen` on (Requirements 35.2 to 35.4). */
-    private fun buildConfig() = RouterConfig(
-        cardOrder = settings.cards.order,
-        enabled = settings.cards.enabled,
-        suppressedPackage = if (settings.hideWhileAppOpen && helperConnected) foregroundPackage else null,
-    )
-
-    private fun onSuppressionInputsChanged() {
-        if (scope == null) return
-        val next = buildConfig()
-        if (next == config) return
-        config = next
-        afterRouter()
-    }
-
     /** Recomputes the base rectangle. Window bounds follow within one frame (Requirement 1.4). */
     private fun relayout(force: Boolean = false) {
         if (scope == null || !overlay.isShown) return
