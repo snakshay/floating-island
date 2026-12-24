@@ -1,4 +1,4 @@
-﻿package com.floatingisland.ui.screens
+package com.floatingisland.ui.screens
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.floatingisland.AppGraph
 import com.floatingisland.R
 import com.floatingisland.core.Settings
+import com.floatingisland.ui.components.SettingRow
+import com.floatingisland.ui.components.SettingsGroup
 
 /**
  * About screen: version, licence, privacy policy and feedback (requirements 23.8, 26.9).
@@ -55,12 +56,11 @@ fun AboutScreen(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
-        Text(
-            stringResource(R.string.about_version_label) + ": " + versionText,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        SettingsGroup(stringResource(R.string.about_version_label)) {
+            SettingRow(title = versionText, icon = R.drawable.ic_info)
+        }
 
-        Section(stringResource(R.string.about_licence_title)) {
+        SettingsGroup(stringResource(R.string.about_licence_title)) {
             Text(
                 stringResource(R.string.about_licence_summary),
                 style = MaterialTheme.typography.bodyMedium,
@@ -76,11 +76,11 @@ fun AboutScreen(
             )
         }
 
-        Section(stringResource(R.string.about_privacy_title)) {
+        SettingsGroup(stringResource(R.string.about_privacy_title)) {
             Text(privacyText, style = MaterialTheme.typography.bodyMedium)
         }
 
-        Section(stringResource(R.string.about_feedback_title)) {
+        SettingsGroup(stringResource(R.string.about_feedback_title)) {
             Button(
                 onClick = { sendFeedback(context, versionText) },
                 modifier = Modifier.fillMaxWidth(),
@@ -88,19 +88,6 @@ fun AboutScreen(
                 Text(stringResource(R.string.about_feedback_button))
             }
         }
-    }
-}
-
-@Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        content()
     }
 }
 

@@ -15,11 +15,8 @@ object SettingsCodec {
         encodeLayout(m, "layoutP.", s.layoutPortrait)
         encodeLayout(m, "layoutL.", s.layoutLandscape)
         val a = s.appearance
-        m["app.background"] = a.background
-        m["app.content"] = a.content
         m["app.opacity"] = a.opacityPercent
         m["app.outlineDp"] = a.outlineDp
-        m["app.outlineColor"] = a.outlineColor
         m["app.corner"] = a.cornerRadiusDp
         m["app.theme"] = a.theme.name
         m["app.dynamic"] = a.dynamicColor
@@ -39,7 +36,9 @@ object SettingsCodec {
         m["haptic.enabled"] = s.haptics.enabled
         m["haptic.pattern"] = s.haptics.pattern.name
         m["system"] = joinStrings(s.system.map { it.name })
-        m["hideOnLockScreen"] = s.hideOnLockScreen
+        m["showOnLockScreen"] = s.showOnLockScreen
+        m["unlockAnimation"] = s.unlockAnimation
+        m["hideWhileAppOpen"] = s.hideWhileAppOpen
         m["excludedApps"] = joinStrings(s.excludedApps)
         m["launchPackage"] = s.launchPackage ?: ""
         return m
@@ -50,11 +49,8 @@ object SettingsCodec {
         val da = d.appearance
         val dn = d.notifications
         val appearance = Appearance(
-            background = m.int("app.background", da.background),
-            content = m.int("app.content", da.content),
             opacityPercent = m.int("app.opacity", da.opacityPercent),
             outlineDp = m.int("app.outlineDp", da.outlineDp),
-            outlineColor = m.int("app.outlineColor", da.outlineColor),
             cornerRadiusDp = m.int("app.corner", da.cornerRadiusDp),
             theme = m.enum("app.theme", da.theme),
             dynamicColor = m.bool("app.dynamic", da.dynamicColor),
@@ -94,7 +90,14 @@ object SettingsCodec {
             gestures = gestures,
             haptics = haptics,
             system = m.enumList<SystemKind>("system")?.toSet() ?: d.system,
-            hideOnLockScreen = m.bool("hideOnLockScreen", d.hideOnLockScreen),
+            showOnLockScreen = m.bool(
+                "showOnLockScreen",
+                // Legacy key: hideOnLockScreen is the inverse of showOnLockScreen.
+                if (m.containsKey("hideOnLockScreen")) !m.bool("hideOnLockScreen", !d.showOnLockScreen)
+                else d.showOnLockScreen,
+            ),
+            unlockAnimation = m.bool("unlockAnimation", d.unlockAnimation),
+            hideWhileAppOpen = m.bool("hideWhileAppOpen", d.hideWhileAppOpen),
             excludedApps = m.strings("excludedApps")?.toSet() ?: d.excludedApps,
             launchPackage = (m["launchPackage"] as? String)?.takeIf { it.isNotEmpty() },
         )

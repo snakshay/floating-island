@@ -3,9 +3,12 @@ package com.floatingisland
 import android.app.Notification
 import android.app.Person
 import android.content.ComponentName
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.floatingisland.core.AccentColor
 import com.floatingisland.core.ActionInfo
 import com.floatingisland.core.CardContent
 import com.floatingisland.core.CardType
@@ -176,6 +179,7 @@ class IslandNotificationListener : NotificationListenerService() {
                         content = CardContent.Transfer(progress = max, max = max, indeterminate = false, done = true),
                         postedAtMs = System.currentTimeMillis(),
                         durationMs = COMPLETION_MS,
+                        sourcePackage = sbn.packageName,
                     ),
                 )
             } else if (decision != null && !wasCompleted) {
@@ -249,7 +253,7 @@ class IslandNotificationListener : NotificationListenerService() {
         val n = sbn.notification
         val extras = n.extras
         val now = System.currentTimeMillis()
-        return when (decision) {
+        val event = when (decision) {
             Decision.Ignore -> null
             Decision.Notification -> IslandEvent(
                 key = eventKey,
@@ -261,6 +265,7 @@ class IslandNotificationListener : NotificationListenerService() {
                     isPrivate = n.visibility != Notification.VISIBILITY_PUBLIC,
                     actions = info.actions,
                     hasImage = extras.containsKey(Notification.EXTRA_PICTURE),
+                    accentColor = accentFor(info.packageName),
                 ),
                 postedAtMs = now,
                 durationMs = current.notifications.displaySec * 1000L,
@@ -320,6 +325,32 @@ class IslandNotificationListener : NotificationListenerService() {
                 )
             }
         }
+        return event?.copy(sourcePackage = sbn.packageName)
+    }
+
+    /** Requirement 33.5: accent from a 24 x 24 render of the app icon, or null on failure. */
+    private fun accentFor(pkg: String): Int? {
+        synchronized(accentCache) {
+            if (accentCache.containsKey(pkg)) return accentCache[pkg]
+        }
+        return try {
+            val drawable = packageManager.getApplicationIcon(pkg)
+            val bitmap = Bitmap.createBitmap(ICON_SIZE, ICON_SIZE, Bitmap.Config.ARGB_8888)
+            val pixels = IntArray(ICON_SIZE * ICON_SIZE)
+            try {
+                val canvas = Canvas(bitmap)
+                drawable.setBounds(0, 0, ICON_SIZE, ICON_SIZE)
+                drawable.draw(canvas)
+                bitmap.getPixels(pixels, 0, ICON_SIZE, 0, 0, ICON_SIZE, ICON_SIZE)
+            } finally {
+                bitmap.recycle()
+            }
+            val accent = AccentColor.from(pixels)
+            synchronized(accentCache) { accentCache[pkg] = accent }
+            accent
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /** Requirement 12.8: use the name or number the call notification provides. */
@@ -338,6 +369,14 @@ class IslandNotificationListener : NotificationListenerService() {
     companion object {
         const val COMPLETION_MS = 2_000L
         private const val VPN_CHANNEL_ID = "VPN"
+        private const val ICON_SIZE = 24
+        private const val ACCENT_CACHE_SIZE = 32
+
+        /** Access-ordered LRU of package to accent. Guard with synchronized. */
+        private val accentCache = object : LinkedHashMap<String, Int?>(ACCENT_CACHE_SIZE, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Int?>?): Boolean =
+                size > ACCENT_CACHE_SIZE
+        }
         private const val UNKNOWN_CALLER = "Unknown"
 
         private const val MEDIA_STYLE = "android.app.Notification\$MediaStyle"

@@ -161,7 +161,7 @@ The phone counts as charging while it's on the USB cable, which gets in the way 
    - **Notification access** (required for notification, media, timer, call and navigation cards).
    - **Notifications** (Android 13 and later, for the small "Floating Island is running" notification).
    - **Battery optimisation exemption** (recommended, keeps the island alive in the background).
-   - **Accessibility** (optional, only needed for the screenshot gesture and for hiding the island in apps you choose).
+   - **Accessibility** (optional, only needed for the screenshot gesture, showing the island on the lock screen, and hiding an activity while its app is open, for example the Spotify card while Spotify is open). Without it those two switches show as unavailable on the Integrations screen.
 3. On the Home screen, turn on the master toggle. The island should appear around your camera cutout.
 
 ### Restricted settings (Android 13 and later)
@@ -217,7 +217,14 @@ Work through these and note what goes wrong. The full checklist for a release is
 | Lock screen | Press the power button, then wake the phone | `adb shell input keyevent 26` |
 | Fullscreen | Play a YouTube video fullscreen. The island should hide | |
 | Reboot recovery | Restart the phone. The island should come back without opening the app | `adb reboot` |
-| Appearance | Settings > Appearance, change size, position and colours. Rotate the phone | |
+| Appearance | Settings > Appearance, change size and position with the slider and the minus and plus buttons (hold a button to repeat). Rotate the phone. Colours are automatic | |
+| Lock screen (helper on) | Turn on the Accessibility helper, then **Integrations > Show on lock screen**. Lock the phone. A lock glyph shows in the pill, or the current activity. Repeat with the helper off: the switch is unavailable and nothing shows | `adb shell input keyevent 26` |
+| Unlock animation | **Integrations > Unlock animation** on. Lock, wake and unlock the phone. A short animation plays once | |
+| Charging power | Plug in different chargers (slow USB, standard, fast, wireless). Expand the card and compare the speed label, watts and volts | Wireless debugging helps, because the USB cable counts as a charger. Fake values: `adb shell dumpsys battery set ac 1` |
+| Media artwork and accent | Play a song in Spotify. The card shows the artwork and takes its colour from it. Skip to a song with different art | |
+| Seek scrubbing | Expand the media card. Drag the seek bar, release, and check that Spotify jumps to that point | |
+| Activity stack | Play music, then plug in a charger. Two activities show (pill and bubble). Tap to expand both. Unplug to see one card animate out | |
+| Hide while app is open | Helper on, **Integrations > Hide while the app is open** on. Play music, then open Spotify. The card hides. Leave Spotify and it returns | |
 
 ---
 

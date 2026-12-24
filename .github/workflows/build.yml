@@ -35,6 +35,7 @@ jobs:
           :app:checkNoInternet
           :app:checkNoFonts
           :app:checkDependencies
+          :app:checkNoIconsImport
           :app:checkApkSize
           --stacktrace
 

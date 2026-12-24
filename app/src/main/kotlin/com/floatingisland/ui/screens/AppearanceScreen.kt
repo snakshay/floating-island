@@ -1,21 +1,21 @@
-﻿package com.floatingisland.ui.screens
+package com.floatingisland.ui.screens
 
+import android.content.res.Configuration
 import android.content.res.Resources
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -24,12 +24,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment as UiAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.floatingisland.AppGraph
@@ -38,17 +44,21 @@ import com.floatingisland.core.Alignment
 import com.floatingisland.core.Appearance
 import com.floatingisland.core.AnimStyle
 import com.floatingisland.core.AppearanceLimits
+import com.floatingisland.core.HapticPattern
+import com.floatingisland.core.IntRect
+import com.floatingisland.core.IntSize
+import com.floatingisland.core.IslandLayout
 import com.floatingisland.core.LayoutSettings
+import com.floatingisland.core.LayoutStepper
 import com.floatingisland.core.Settings
 import com.floatingisland.core.ThemeMode
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 
-private val Swatches = listOf(
-    0xFF000000.toInt(), 0xFFFFFFFF.toInt(), 0xFF1E1E1E.toInt(), 0xFFE53935.toInt(),
-    0xFFFB8C00.toInt(), 0xFFFDD835.toInt(), 0xFF43A047.toInt(), 0xFF1E88E5.toInt(),
-    0xFF8E24AA.toInt(), 0xFFEC407A.toInt(),
-)
+private const val HOLD_TIMEOUT_MS = 400L
+private const val HOLD_INTERVAL_MS = 100L
 
 @Composable
 fun AppearanceScreen(
@@ -62,6 +72,18 @@ fun AppearanceScreen(
     val shortSide = minOf(metrics.widthPixels, metrics.heightPixels)
     val longSide = maxOf(metrics.widthPixels, metrics.heightPixels)
     val a = settings.appearance
+
+    // Display cutout of the current orientation, used to derive the "Auto" size.
+    val view = LocalView.current
+    val currentLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val cutout: IntRect? = view.rootWindowInsets?.displayCutout?.boundingRects.orEmpty()
+        .filter { !it.isEmpty }
+        .minByOrNull { it.top }
+        ?.let { IntRect(it.left, it.top, it.right, it.bottom) }
+
+    val tick: () -> Unit = {
+        if (settings.haptics.enabled) graph.haptics.play(HapticPattern.Tick)
+    }
 
     fun updateAppearance(t: (Appearance) -> Appearance) {
         scope.launch { repo.updateAppearance(t) }
@@ -78,6 +100,8 @@ fun AppearanceScreen(
             layout = settings.layoutPortrait,
             screenW = shortSide,
             screenH = longSide,
+            cutout = cutout.takeIf { !currentLandscape },
+            onStepHaptic = tick,
             onChange = { t ->
                 scope.launch {
                     repo.updatePortraitLayout { AppearanceLimits.coerceLayout(t(it), shortSide, longSide) }
@@ -90,23 +114,14 @@ fun AppearanceScreen(
             layout = settings.layoutLandscape,
             screenW = longSide,
             screenH = shortSide,
+            cutout = cutout.takeIf { currentLandscape },
+            onStepHaptic = tick,
             onChange = { t ->
                 scope.launch {
                     repo.updateLandscapeLayout { AppearanceLimits.coerceLayout(t(it), longSide, shortSide) }
                 }
             },
         )
-
-        SectionTitle(stringResource(R.string.ap_section_colors))
-        ColorPicker(stringResource(R.string.ap_background), a.background) { c ->
-            updateAppearance { it.copy(background = c) }
-        }
-        ColorPicker(stringResource(R.string.ap_content), a.content) { c ->
-            updateAppearance { it.copy(content = c) }
-        }
-        ColorPicker(stringResource(R.string.ap_outline_color), a.outlineColor) { c ->
-            updateAppearance { it.copy(outlineColor = c) }
-        }
 
         SectionTitle(stringResource(R.string.ap_section_shape))
         SliderRow(
@@ -197,32 +212,65 @@ private fun LayoutControls(
     layout: LayoutSettings,
     screenW: Int,
     screenH: Int,
+    cutout: IntRect?,
+    onStepHaptic: () -> Unit,
     onChange: ((LayoutSettings) -> LayoutSettings) -> Unit,
 ) {
     val auto = stringResource(R.string.ap_auto_size)
-    SliderRow(
-        label = stringResource(R.string.ap_width, if (layout.width <= 0) auto else "${layout.width} px"),
-        value = layout.width.toFloat(),
-        range = 0f..screenW.toFloat(),
-        onCommit = { v -> onChange { it.copy(width = v.toInt()) } },
+    // Size the island has right now. For "Auto" it is derived from the cutout (Requirement 29.x).
+    val derived = IslandLayout.compute(IntSize(screenW, screenH), cutout, layout)
+    val effW = if (layout.width > 0) layout.width else derived.width
+    val effH = if (layout.height > 0) layout.height else derived.height
+    val maxOffsetX = ((screenW - effW) / 2).coerceAtLeast(0)
+    val maxOffsetY = (screenH - effH).coerceAtLeast(0)
+
+    StepperSliderRow(
+        label = stringResource(
+            R.string.ap_width,
+            if (layout.width <= 0) "$auto (${stringResource(R.string.ap_size_px, effW)})"
+            else stringResource(R.string.ap_size_px, layout.width),
+        ),
+        value = effW,
+        min = AppearanceLimits.MIN_SIZE_PX,
+        max = screenW.coerceAtLeast(AppearanceLimits.MIN_SIZE_PX),
+        onSet = { v -> onChange { it.copy(width = v) } },
+        onStepHaptic = onStepHaptic,
+        decreaseDescription = stringResource(R.string.ap_step_width_dec),
+        increaseDescription = stringResource(R.string.ap_step_width_inc),
     )
-    SliderRow(
-        label = stringResource(R.string.ap_height, if (layout.height <= 0) auto else "${layout.height} px"),
-        value = layout.height.toFloat(),
-        range = 0f..(screenH / 4f),
-        onCommit = { v -> onChange { it.copy(height = v.toInt()) } },
+    StepperSliderRow(
+        label = stringResource(
+            R.string.ap_height,
+            if (layout.height <= 0) "$auto (${stringResource(R.string.ap_size_px, effH)})"
+            else stringResource(R.string.ap_size_px, layout.height),
+        ),
+        value = effH,
+        min = AppearanceLimits.MIN_SIZE_PX,
+        max = screenH.coerceAtLeast(AppearanceLimits.MIN_SIZE_PX),
+        onSet = { v -> onChange { it.copy(height = v) } },
+        onStepHaptic = onStepHaptic,
+        decreaseDescription = stringResource(R.string.ap_step_height_dec),
+        increaseDescription = stringResource(R.string.ap_step_height_inc),
     )
-    SliderRow(
+    StepperSliderRow(
         label = stringResource(R.string.ap_offset_x, layout.offsetX),
-        value = layout.offsetX.toFloat(),
-        range = -(screenW / 2f)..(screenW / 2f),
-        onCommit = { v -> onChange { it.copy(offsetX = v.toInt()) } },
+        value = layout.offsetX,
+        min = -maxOffsetX,
+        max = maxOffsetX,
+        onSet = { v -> onChange { it.copy(offsetX = v) } },
+        onStepHaptic = onStepHaptic,
+        decreaseDescription = stringResource(R.string.ap_step_x_dec),
+        increaseDescription = stringResource(R.string.ap_step_x_inc),
     )
-    SliderRow(
+    StepperSliderRow(
         label = stringResource(R.string.ap_offset_y, layout.offsetY),
-        value = layout.offsetY.toFloat(),
-        range = 0f..screenH.toFloat(),
-        onCommit = { v -> onChange { it.copy(offsetY = v.toInt()) } },
+        value = layout.offsetY,
+        min = 0,
+        max = maxOffsetY,
+        onSet = { v -> onChange { it.copy(offsetY = v) } },
+        onStepHaptic = onStepHaptic,
+        decreaseDescription = stringResource(R.string.ap_step_y_dec),
+        increaseDescription = stringResource(R.string.ap_step_y_inc),
     )
     Text(stringResource(R.string.ap_alignment), style = MaterialTheme.typography.bodyMedium)
     ChipRow(
@@ -234,6 +282,140 @@ private fun LayoutControls(
         selected = layout.alignment,
         onSelect = { al -> onChange { it.copy(alignment = al) } },
     )
+}
+
+/**
+ * A slider with a minus and a plus [RepeatingStepButton]. Every step is written at once through
+ * [onSet], so the live island follows. The slider writes once on release.
+ */
+@Composable
+private fun StepperSliderRow(
+    label: String,
+    value: Int,
+    min: Int,
+    max: Int,
+    onSet: (Int) -> Unit,
+    onStepHaptic: () -> Unit,
+    decreaseDescription: String,
+    increaseDescription: String,
+) {
+    val scope = rememberCoroutineScope()
+    // Latest value written by a step, until the stored value catches up.
+    var pending by remember { mutableStateOf<Int?>(null) }
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val current = pending ?: value
+    val currentState = rememberUpdatedState(current)
+
+    fun stepBy(delta: Int): Boolean {
+        val next = LayoutStepper.step(currentState.value, delta, min, max)
+        if (next == currentState.value) return false
+        pending = next
+        onSet(next)
+        onStepHaptic()
+        return true
+    }
+
+    fun released() {
+        scope.launch {
+            delay(500)
+            pending = null
+        }
+    }
+
+    Column {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = UiAlignment.CenterVertically) {
+            RepeatingStepButton(
+                symbol = "−",
+                description = decreaseDescription,
+                enabled = LayoutStepper.canStep(current, -LayoutStepper.TAP_STEP, min, max),
+                onStep = { hold -> stepBy(if (hold) -LayoutStepper.HOLD_STEP else -LayoutStepper.TAP_STEP) },
+                onRelease = ::released,
+            )
+            val lo = min.toFloat()
+            val hi = max.toFloat().coerceAtLeast(lo + 1f)
+            Slider(
+                value = (dragging ?: current.toFloat()).coerceIn(lo, hi),
+                onValueChange = { dragging = it },
+                onValueChangeFinished = {
+                    dragging?.let { onSet(it.toInt().coerceIn(min, max)) }
+                    dragging = null
+                },
+                valueRange = lo..hi,
+                modifier = Modifier.weight(1f),
+            )
+            RepeatingStepButton(
+                symbol = "+",
+                description = increaseDescription,
+                enabled = LayoutStepper.canStep(current, LayoutStepper.TAP_STEP, min, max),
+                onStep = { hold -> stepBy(if (hold) LayoutStepper.HOLD_STEP else LayoutStepper.TAP_STEP) },
+                onRelease = ::released,
+            )
+        }
+    }
+}
+
+/**
+ * Tap steps by 1. Holding for 400 ms steps by 5 at once and then every 100 ms until release.
+ * [onStep] gets `true` for hold steps and returns false when the limit is reached.
+ */
+@Composable
+private fun RepeatingStepButton(
+    symbol: String,
+    description: String,
+    enabled: Boolean,
+    onStep: (hold: Boolean) -> Boolean,
+    onRelease: () -> Unit,
+) {
+    val step = rememberUpdatedState(onStep)
+    val release = rememberUpdatedState(onRelease)
+    val isEnabled = rememberUpdatedState(enabled)
+    Box(
+        Modifier
+            .size(48.dp)
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+                if (!enabled) disabled()
+            }
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    if (!isEnabled.value) {
+                        waitForUpOrCancellation()
+                        return@awaitEachGesture
+                    }
+                    down.consume()
+                    val up = withTimeoutOrNull(HOLD_TIMEOUT_MS) { waitForUpOrCancellation() }
+                    if (up != null) {
+                        step.value(false)
+                        release.value()
+                        return@awaitEachGesture
+                    }
+                    // Still held after the long-press timeout.
+                    var held = step.value(true)
+                    var released = false
+                    while (held && !released) {
+                        val end = withTimeoutOrNull(HOLD_INTERVAL_MS) { waitForUpOrCancellation() }
+                        if (end != null || currentEvent.changes.none { it.pressed }) {
+                            released = true
+                        } else {
+                            held = step.value(true)
+                        }
+                    }
+                    if (!released && currentEvent.changes.any { it.pressed }) waitForUpOrCancellation()
+                    release.value()
+                }
+            },
+        contentAlignment = UiAlignment.Center,
+    ) {
+        Text(
+            symbol,
+            style = MaterialTheme.typography.titleLarge,
+            color = if (enabled) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        )
+    }
 }
 
 /** Keeps a local value while dragging and writes once on release. */
@@ -271,42 +453,5 @@ private fun <T> ChipRow(options: List<Pair<T, String>>, selected: T, onSelect: (
                 label = { Text(text) },
             )
         }
-    }
-}
-
-@Composable
-private fun ColorPicker(label: String, argb: Int, onPick: (Int) -> Unit) {
-    var hex by remember(argb) { mutableStateOf(String.format(Locale.US, "%06X", argb and 0xFFFFFF)) }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Swatches.forEach { c ->
-                val name = String.format(Locale.US, "#%06X", c and 0xFFFFFF)
-                val selected = c == argb
-                Row(
-                    Modifier
-                        .size(28.dp)
-                        .background(Color(c), CircleShape)
-                        .border(
-                            if (selected) 3.dp else 1.dp,
-                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                            CircleShape,
-                        )
-                        .clickable { onPick(c) }
-                        .semantics { contentDescription = name },
-                ) {}
-            }
-        }
-        OutlinedTextField(
-            value = hex,
-            onValueChange = { raw ->
-                val clean = raw.removePrefix("#").uppercase(Locale.US).filter { it in "0123456789ABCDEF" }.take(6)
-                hex = clean
-                if (clean.length == 6) onPick((0xFF000000L or clean.toLong(16)).toInt())
-            },
-            label = { Text(stringResource(R.string.ap_hex_label)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }

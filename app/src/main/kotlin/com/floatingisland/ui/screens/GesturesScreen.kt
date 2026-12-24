@@ -1,4 +1,4 @@
-﻿package com.floatingisland.ui.screens
+package com.floatingisland.ui.screens
 
 import android.content.Context
 import android.content.Intent
@@ -51,6 +51,9 @@ import com.floatingisland.core.GestureAction
 import com.floatingisland.core.GestureMap
 import com.floatingisland.core.HapticPattern
 import com.floatingisland.core.Settings
+import com.floatingisland.ui.components.SettingRow
+import com.floatingisland.ui.components.SettingsGroup
+import com.floatingisland.ui.components.SwitchSettingRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,11 +102,7 @@ fun GesturesScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            stringResource(R.string.gestures_assign_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
+        SettingsGroup(stringResource(R.string.gestures_assign_title)) {
         Text(
             stringResource(R.string.gestures_assign_hint),
             style = MaterialTheme.typography.bodyMedium,
@@ -151,34 +150,18 @@ fun GesturesScreen(
             )
         }
 
+        }
+
         if (hasVibrator) {
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text(
-                stringResource(R.string.haptics_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() },
+          SettingsGroup(stringResource(R.string.haptics_title)) {
+            SwitchSettingRow(
+                title = stringResource(R.string.haptics_toggle),
+                icon = R.drawable.ic_vibration,
+                checked = settings.haptics.enabled,
+                onChange = { on ->
+                    scope.launch { graph.settings.updateHaptics { it.copy(enabled = on) } }
+                },
             )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(
-                        value = settings.haptics.enabled,
-                        role = Role.Switch,
-                        onValueChange = { on ->
-                            scope.launch { graph.settings.updateHaptics { it.copy(enabled = on) } }
-                        },
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    stringResource(R.string.haptics_toggle),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(checked = settings.haptics.enabled, onCheckedChange = null)
-            }
 
             Text(
                 stringResource(R.string.haptics_pattern_title),
@@ -219,6 +202,7 @@ fun GesturesScreen(
                     }
                 }
             }
+          }
         }
     }
 
@@ -243,14 +227,7 @@ private fun GestureRow(
     var expanded by remember { mutableStateOf(false) }
     val actionName = stringResource(actionLabel(action))
     val description = stringResource(R.string.gesture_action_picker_description, label, actionName)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+    SettingRow(title = label, icon = R.drawable.ic_gesture, trailing = {
         Box {
             OutlinedButton(
                 onClick = { expanded = true },
@@ -282,7 +259,7 @@ private fun GestureRow(
                 }
             }
         }
-    }
+    })
 }
 
 private data class LaunchableApp(val packageName: String, val label: String)

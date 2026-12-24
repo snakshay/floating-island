@@ -18,6 +18,7 @@ data class IslandEvent(
     val postedAtMs: Long,
     val durationMs: Long?,        // null = lives until ended by its source
     val startExpanded: Boolean = false,
+    val sourcePackage: String? = null,
 )
 
 /** One notification action button. Android types are mapped to this before reaching :core. */
@@ -26,6 +27,21 @@ data class ActionInfo(
     val index: Int = 0,
     val acceptsReply: Boolean = false,
 )
+
+enum class PlugType { Ac, Usb, Wireless, Other }
+
+enum class ChargeSpeed {
+    Slow, Normal, Fast;
+
+    companion object {
+        /** Slow below 5 W, Normal below 18 W, Fast from 18 W. */
+        fun of(watts: Float): ChargeSpeed = when {
+            watts < 5f -> Slow
+            watts < 18f -> Normal
+            else -> Fast
+        }
+    }
+}
 
 enum class SystemKind { Wifi, Bluetooth, Hotspot, Vpn, Usb, Airplane, Ringer, Dnd }
 
@@ -37,6 +53,7 @@ sealed interface CardContent {
         val isPrivate: Boolean,
         val actions: List<ActionInfo>,
         val hasImage: Boolean,
+        val accentColor: Int? = null,
     ) : CardContent
 
     data class Media(
@@ -47,9 +64,19 @@ sealed interface CardContent {
         val positionUpdatedAtMs: Long,
         val speed: Float,
         val durationMs: Long,
+        val artworkKey: String? = null,
+        val accentColor: Int? = null,
+        val canSeek: Boolean = false,
     ) : CardContent
 
-    data class Charging(val levelPercent: Int, val full: Boolean) : CardContent
+    data class Charging(
+        val levelPercent: Int,
+        val full: Boolean,
+        val plug: PlugType = PlugType.Other,
+        val voltageMv: Int? = null,
+        val powerMw: Int? = null,
+        val timeToFullMs: Long? = null,
+    ) : CardContent
     data class Timer(val baseTimeMs: Long, val countDown: Boolean) : CardContent
     data class Transfer(val progress: Int, val max: Int, val indeterminate: Boolean, val done: Boolean) : CardContent
     data class Navigation(val title: String, val text: String) : CardContent

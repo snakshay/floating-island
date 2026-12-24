@@ -77,7 +77,11 @@ class SettingsRepository private constructor(private val store: DataStore<Prefer
 
     suspend fun setSystemKinds(kinds: Set<SystemKind>) = update { it.copy(system = kinds) }
 
-    suspend fun setHideOnLockScreen(hide: Boolean) = update { it.copy(hideOnLockScreen = hide) }
+    suspend fun setShowOnLockScreen(show: Boolean) = update { it.copy(showOnLockScreen = show) }
+
+    suspend fun setUnlockAnimation(on: Boolean) = update { it.copy(unlockAnimation = on) }
+
+    suspend fun setHideWhileAppOpen(on: Boolean) = update { it.copy(hideWhileAppOpen = on) }
 
     suspend fun setExcludedApps(apps: Set<String>) = update { it.copy(excludedApps = apps) }
 

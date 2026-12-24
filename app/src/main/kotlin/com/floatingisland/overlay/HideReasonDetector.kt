@@ -6,6 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
+import android.os.SystemClock
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import com.floatingisland.IslandAccessibilityService
 import com.floatingisland.core.HideReason
 import com.floatingisland.core.Settings
@@ -23,7 +28,7 @@ import kotlinx.coroutines.launch
  * Computes the set of [HideReason]s that currently apply (Requirements 2.7, 2.8, 21.1).
  * The controller loop diffs [reasons] and sends `HideAdded` / `HideRemoved` to the state machine.
  *
- * - LockScreen: keyguard is locked and `hideOnLockScreen` is on (21.1).
+ * - LockScreen: keyguard is locked and `showOnLockScreen` is off (21.1).
  * - ExcludedApp: the accessibility foreground package is in `excludedApps` (2.8). Without the
  *   Accessibility_Helper the package is null and this reason never applies.
  * - Fullscreen: the overlay's window insets report a hidden status bar (2.7). Fallback when the
@@ -34,7 +39,7 @@ import kotlinx.coroutines.launch
  * [screenOn] lets the service pause animation and timer ticks while the screen is off (21.3).
  * Call [start] and [stop] from the main thread.
  *
- * @param settings the settings flow (only `hideOnLockScreen` and `excludedApps` are read).
+ * @param settings the settings flow (only `showOnLockScreen` and `excludedApps` are read).
  * @param statusBarVisible `OverlayController.statusBarVisible`.
  * @param foregroundPackage defaults to the accessibility service's foreground package flow.
  */
@@ -62,6 +67,11 @@ class HideReasonDetector(
     /** False while the screen is off (Requirement 21.3). */
     val screenOn: StateFlow<Boolean> = _screenOn.asStateFlow()
 
+    private val _unlocks = MutableSharedFlow<Long>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Emits `SystemClock.elapsedRealtime()` on every `ACTION_USER_PRESENT` (the user unlocked). */
+    val unlocks: SharedFlow<Long> = _unlocks.asSharedFlow()
+
     private var job: Job? = null
     private var registered = false
 
@@ -73,6 +83,9 @@ class HideReasonDetector(
             }
             // Screen on/off and unlock all can change the keyguard state.
             _keyguardLocked.value = keyguardManager.isKeyguardLocked
+            if (intent?.action == Intent.ACTION_USER_PRESENT) {
+                _unlocks.tryEmit(SystemClock.elapsedRealtime())
+            }
         }
     }
 
@@ -96,7 +109,7 @@ class HideReasonDetector(
                 foregroundPackage,
             ) { s, locked, barVisible, pkg ->
                 buildSet {
-                    if (locked && s.hideOnLockScreen) add(HideReason.LockScreen)
+                    if (locked && !s.showOnLockScreen) add(HideReason.LockScreen)
                     if (barVisible == false) add(HideReason.Fullscreen)
                     if (pkg != null && pkg in s.excludedApps) add(HideReason.ExcludedApp)
                 }

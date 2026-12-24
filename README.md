@@ -35,7 +35,8 @@ Use `gradlew.bat` on Windows and `./gradlew` on macOS and Linux.
 | `gradlew assembleRelease` | Build the minified, resource-shrunk Release_APK (`app/build/outputs/apk/release`) |
 | `gradlew test` | Run the `:core` unit tests (state machine, event router, notification filtering) |
 | `gradlew checkNoInternet` | Fail if the merged release manifest contains INTERNET or ACCESS_NETWORK_STATE |
-| `gradlew checkDependencies` | Fail if a banned dependency (analytics, ads, crash reporting, Lottie, material-icons) is present |
+| `gradlew checkDependencies` | Fail if a banned dependency (analytics, ads, crash reporting, Lottie, material-icons-extended) is present |
+| `gradlew checkNoIconsImport` | Fail if any file under `app/src` references `androidx.compose.material.icons` |
 | `gradlew checkApkSize` | Fail if the Release_APK is larger than 6 MB |
 
 The release build is signed with the debug key until you configure your own signing key, so it installs for testing but is not ready to publish. Do not commit keystores.

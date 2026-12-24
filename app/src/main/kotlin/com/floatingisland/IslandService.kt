@@ -75,7 +75,6 @@ class IslandService : Service() {
         graph = appGraph
         val hub = graph.hub
         mediaSource = MediaSessionSource(this, hub)
-        charging = ChargingSource(this, hub)
         recording = RecordingSource(this, hub)
         systemEvents = SystemEventSource(this, hub, graph.settings.settings)
         controller = IslandController(
@@ -85,6 +84,7 @@ class IslandService : Service() {
             onOverlayPermissionLost = ::onOverlayPermissionLost,
             launchPackage = { launchPackage },
         )
+        charging = ChargingSource(this, hub, controller.chargingVisible)
         scope.launch { graph.settings.settings.collect { launchPackage = it.launchPackage } }
     }
 

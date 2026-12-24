@@ -32,6 +32,12 @@
 
     <string name="int_lock_title">Lock screen</string>
     <string name="int_lock_hide">Hide private notification content on the lock screen</string>
+    <string name="int_lock_show">Show on lock screen</string>
+    <string name="int_lock_unlock_anim">Unlock animation</string>
+    <string name="int_hide_while_app_open">Hide activity while its app is open</string>
+    <string name="int_helper_unavailable">Unavailable: needs the accessibility helper</string>
+    <string name="int_helper_learn_more">Set up accessibility helper</string>
+    <string name="int_helper_continue">Continue</string>
     <string name="int_lock_hint">When on, private notifications show a generic title and no text while the device is locked.</string>
 
     <string name="int_perm_missing">Permission needed</string>

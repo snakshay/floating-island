@@ -41,7 +41,6 @@ import com.floatingisland.R
 import com.floatingisland.core.ActionInfo
 import com.floatingisland.core.CardContent
 import com.floatingisland.core.DurationFormat
-import com.floatingisland.core.MediaPosition
 import com.floatingisland.core.NotificationActions
 import com.floatingisland.core.ProgressMath
 import com.floatingisland.core.SystemKind
@@ -93,7 +92,7 @@ internal fun NotificationCard(
 ) {
     if (!expanded) {
         CompactRow {
-            CardIcon(R.drawable.ic_notifications, fg)
+            CardIcon(R.drawable.ic_notifications_fill, fg)
             CardText(c.title, fg, Modifier.weight(1f, fill = false), bold = true)
             if (c.text.isNotEmpty()) CardText(c.text, fg.copy(alpha = 0.7f), Modifier.weight(1f))
         }
@@ -194,90 +193,6 @@ private fun ReplyField(
 }
 
 // ---------------------------------------------------------------------------
-// Media (Requirements 6.2, 6.3, 6.5)
-// ---------------------------------------------------------------------------
-
-@Composable
-internal fun MediaCard(c: CardContent.Media, expanded: Boolean, fg: Color, callbacks: CardCallbacks) {
-    if (!expanded) {
-        CompactRow {
-            PlaybackBars(c.playing, AccentGreen)
-            CardText(c.title.ifBlank { "Media" }, fg, Modifier.weight(1f), bold = true)
-            RoundButton(
-                if (c.playing) R.drawable.ic_pause else R.drawable.ic_play_arrow,
-                if (c.playing) "Pause" else "Play",
-                fg.copy(alpha = 0.16f), fg, callbacks.onPlayPause, size = 28.dp,
-            )
-        }
-        return
-    }
-    val now by rememberNowMs(active = c.playing, intervalMs = 500L)
-    val pos = MediaPosition.at(now, c)
-    val fraction = if (c.durationMs > 0) pos.toFloat() / c.durationMs else 0f
-    ExpandedColumn {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PlaybackBars(c.playing, AccentGreen, Modifier.size(22.dp))
-            Column(Modifier.weight(1f)) {
-                CardText(c.title.ifBlank { "Media" }, fg, size = 15.sp, bold = true)
-                if (c.artist.isNotBlank()) CardText(c.artist, fg.copy(alpha = 0.7f))
-            }
-        }
-        LinearFill(
-            fraction, AccentGreen,
-            onSeek = if (c.durationMs > 0) {
-                { f: Float -> callbacks.onSeekTo((f * c.durationMs).toLong()) }
-            } else {
-                null
-            },
-        )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            CardText(DurationFormat.format(pos / 1000), fg.copy(alpha = 0.7f), size = 11.sp)
-            Spacer(Modifier.weight(1f))
-            RoundButton(R.drawable.ic_skip_previous, "Previous", Color.Transparent, fg, callbacks.onPrevious)
-            RoundButton(
-                if (c.playing) R.drawable.ic_pause else R.drawable.ic_play_arrow,
-                if (c.playing) "Pause" else "Play",
-                fg.copy(alpha = 0.16f), fg, callbacks.onPlayPause,
-            )
-            RoundButton(R.drawable.ic_skip_next, "Next", Color.Transparent, fg, callbacks.onNext)
-            Spacer(Modifier.weight(1f))
-            if (c.durationMs > 0) {
-                CardText(DurationFormat.format(c.durationMs / 1000), fg.copy(alpha = 0.7f), size = 11.sp)
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// Charging (Requirement 7.2, 7.5)
-// ---------------------------------------------------------------------------
-
-@Composable
-internal fun ChargingCard(c: CardContent.Charging, expanded: Boolean, fg: Color) {
-    val fraction = ProgressMath.fillFraction(c.levelPercent)
-    val label = if (c.full) "Fully charged" else "Charging"
-    val pct = "${c.levelPercent.coerceIn(0, 100)}%"
-    if (!expanded) {
-        CompactRow {
-            ChargingFill(fraction, AccentGreen)
-            CardText(pct, fg, bold = true)
-            if (!c.full) CardIcon(R.drawable.ic_bolt, AccentGreen, size = 16.dp)
-            Spacer(Modifier.weight(1f))
-        }
-        return
-    }
-    ExpandedColumn {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ChargingFill(fraction, AccentGreen, Modifier.size(width = 44.dp, height = 22.dp))
-            Column {
-                CardText(pct, fg, size = 20.sp, bold = true)
-                CardText(label, fg.copy(alpha = 0.7f))
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
 // Timer (Requirement 8.2, 8.3, 8.5)
 // ---------------------------------------------------------------------------
 
@@ -288,17 +203,17 @@ internal fun TimerCard(c: CardContent.Timer, expanded: Boolean, fg: Color) {
     val text = DurationFormat.format(seconds)
     if (!expanded) {
         CompactRow {
-            CardIcon(R.drawable.ic_timer, AccentOrange)
-            CardText(text, fg, bold = true)
+            CardIcon(R.drawable.ic_timer_fill, AccentOrange)
+            RollingNumber(text, fg, bold = true)
             Spacer(Modifier.weight(1f))
         }
         return
     }
     ExpandedColumn {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CardIcon(R.drawable.ic_timer, AccentOrange, size = 28.dp)
+            CardIcon(R.drawable.ic_timer_fill, AccentOrange, size = 28.dp)
             Column {
-                CardText(text, fg, size = 26.sp, bold = true)
+                RollingNumber(text, fg, size = 26.sp, bold = true)
                 CardText(if (c.countDown) "Remaining" else "Elapsed", fg.copy(alpha = 0.7f))
             }
         }
@@ -346,14 +261,14 @@ internal fun TransferCard(c: CardContent.Transfer, expanded: Boolean, fg: Color)
 internal fun NavigationCard(c: CardContent.Navigation, expanded: Boolean, fg: Color) {
     if (!expanded) {
         CompactRow {
-            CardIcon(R.drawable.ic_navigation, AccentBlue)
+            CardIcon(R.drawable.ic_navigation_fill, AccentBlue)
             CardText(c.title, fg, Modifier.weight(1f), bold = true)
         }
         return
     }
     ExpandedColumn {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CardIcon(R.drawable.ic_navigation, AccentBlue, size = 28.dp)
+            CardIcon(R.drawable.ic_navigation_fill, AccentBlue, size = 28.dp)
             Column {
                 CardText(c.title, fg, size = 16.sp, bold = true, maxLines = 2)
                 if (c.text.isNotBlank()) CardText(c.text, fg.copy(alpha = 0.7f), maxLines = 2)
@@ -373,8 +288,8 @@ internal fun RecordingCard(c: CardContent.Recording, expanded: Boolean, fg: Colo
     if (!expanded) {
         CompactRow {
             RecordingPulse(AccentRed)
-            CardIcon(R.drawable.ic_mic, fg, size = 16.dp)
-            CardText(text, fg, bold = true)
+            CardIcon(R.drawable.ic_mic_fill, fg, size = 16.dp)
+            RollingNumber(text, fg, bold = true)
             Spacer(Modifier.weight(1f))
         }
         return
@@ -384,7 +299,7 @@ internal fun RecordingCard(c: CardContent.Recording, expanded: Boolean, fg: Colo
             RecordingPulse(AccentRed, Modifier.size(32.dp))
             Column {
                 CardText("Recording", fg, size = 16.sp, bold = true)
-                CardText(text, fg.copy(alpha = 0.7f))
+                RollingNumber(text, fg.copy(alpha = 0.7f))
             }
         }
     }
@@ -393,6 +308,11 @@ internal fun RecordingCard(c: CardContent.Recording, expanded: Boolean, fg: Colo
 // ---------------------------------------------------------------------------
 // Call (Requirements 12.2, 12.4, 12.5)
 // ---------------------------------------------------------------------------
+
+@Composable
+private fun StatusText(text: String, rolling: Boolean, color: Color, size: androidx.compose.ui.unit.TextUnit) {
+    if (rolling) RollingNumber(text, color, size = size) else CardText(text, color, size = size)
+}
 
 @Composable
 internal fun CallCard(
@@ -410,20 +330,22 @@ internal fun CallCard(
         else -> "Calling"
     }
 
+    val rolling = !c.incoming && connectedAt != null
+
     @Composable
     fun Buttons(size: androidx.compose.ui.unit.Dp) {
         if (c.incoming) {
             RoundButton(
-                R.drawable.ic_call_end, "Decline", AccentRed, Color.White,
+                R.drawable.ic_call_end_fill, "Decline", AccentRed, Color.White,
                 { callbacks.onCallAction(eventKey, CallButton.Decline) }, size = size,
             )
             RoundButton(
-                R.drawable.ic_call, "Answer", AccentGreen, Color.White,
+                R.drawable.ic_call_fill, "Answer", AccentGreen, Color.White,
                 { callbacks.onCallAction(eventKey, CallButton.Answer) }, size = size,
             )
         } else {
             RoundButton(
-                R.drawable.ic_call_end, "Hang up", AccentRed, Color.White,
+                R.drawable.ic_call_end_fill, "Hang up", AccentRed, Color.White,
                 { callbacks.onCallAction(eventKey, CallButton.HangUp) }, size = size,
             )
         }
@@ -431,10 +353,10 @@ internal fun CallCard(
 
     if (!expanded) {
         CompactRow {
-            CardIcon(R.drawable.ic_call, AccentGreen)
+            CardIcon(R.drawable.ic_call_fill, AccentGreen)
             Column(Modifier.weight(1f)) {
                 CardText(c.displayName, fg, bold = true)
-                CardText(status, fg.copy(alpha = 0.7f), size = 11.sp)
+                StatusText(status, rolling, fg.copy(alpha = 0.7f), 11.sp)
             }
             Buttons(28.dp)
         }
@@ -442,10 +364,10 @@ internal fun CallCard(
     }
     ExpandedColumn {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CardIcon(R.drawable.ic_call, AccentGreen, size = 28.dp)
+            CardIcon(R.drawable.ic_call_fill, AccentGreen, size = 28.dp)
             Column(Modifier.weight(1f)) {
                 CardText(c.displayName, fg, size = 16.sp, bold = true)
-                CardText(status, fg.copy(alpha = 0.7f))
+                StatusText(status, rolling, fg.copy(alpha = 0.7f), 13.sp)
             }
             Buttons(40.dp)
         }
@@ -456,14 +378,14 @@ internal fun CallCard(
 // System (Requirement 13.2)
 // ---------------------------------------------------------------------------
 
-private fun systemIcon(kind: SystemKind, on: Boolean): Int = when (kind) {
-    SystemKind.Wifi, SystemKind.Hotspot -> R.drawable.ic_wifi
-    SystemKind.Bluetooth -> R.drawable.ic_bluetooth
-    SystemKind.Vpn -> R.drawable.ic_lock
-    SystemKind.Usb -> R.drawable.ic_bolt
-    SystemKind.Airplane -> R.drawable.ic_airplanemode_active
+internal fun systemIcon(kind: SystemKind, on: Boolean): Int = when (kind) {
+    SystemKind.Wifi, SystemKind.Hotspot -> R.drawable.ic_wifi_fill
+    SystemKind.Bluetooth -> R.drawable.ic_bluetooth_fill
+    SystemKind.Vpn -> R.drawable.ic_vpn_key_fill
+    SystemKind.Usb -> R.drawable.ic_usb_fill
+    SystemKind.Airplane -> R.drawable.ic_airplanemode_active_fill
     SystemKind.Ringer -> if (on) R.drawable.ic_volume_up else R.drawable.ic_volume_off
-    SystemKind.Dnd -> R.drawable.ic_do_not_disturb_on
+    SystemKind.Dnd -> R.drawable.ic_do_not_disturb_on_fill
 }
 
 @Composable

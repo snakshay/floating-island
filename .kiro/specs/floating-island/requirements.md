@@ -6,6 +6,8 @@ Floating Island is an original, free and open-source Android app that draws an i
 
 This document restates the source document "Floating Island for Android: Requirements" (Draft v1, 23 December 2026) as testable EARS acceptance criteria. It covers features F1 to F20, the seven settings screens, platform permissions, privacy, offline operation, performance, and two additions from the user: modern animations and icons, and a minimal app bundle size. F21 (AI assistant and online features) stays excluded.
 
+Requirements 29 to 36 were added after the first device build (24 December 2026). They cover fine-tuning buttons for layout values, showing the island on the lock screen with an unlock animation, a richer charging card, a media card with artwork and an artwork-derived color, an automatic frosted-glass look that replaces the color settings, a stack of several activities, hiding an activity while its own app is open, and a more modern visual style. Requirements 7.6, 19.1, 21.1, 21.2 and 27.2 were revised to match.
+
 Clean-room rule: the implementation is built from these requirements only. No source code, icons, images, text or names are copied from Expressive Island or the referenced GitHub project.
 
 ## Glossary
@@ -38,6 +40,15 @@ Clean-room rule: the implementation is built from these requirements only. No so
 - **Optional_Permission**: Any permission other than the overlay permission: notification access, accessibility, WRITE_SETTINGS, POST_NOTIFICATIONS, contacts, phone state, Bluetooth.
 - **Release_APK**: The minified, resource-shrunk release build of the Island_App for a single ABI-independent APK.
 - **Animation_Speed**: A user-set multiplier applied to all Island_Overlay animation durations.
+- **Accessibility_Overlay**: An overlay window of type `TYPE_ACCESSIBILITY_OVERLAY` added through the Accessibility_Helper. Unlike an app overlay window, it is drawn above the keyguard.
+- **Step_Button**: A plus or minus button beside a layout slider that changes the value in whole pixels.
+- **Unlock_Animation**: The one-shot animation played when the device is unlocked: a lock glyph opens, the pill grows with a spring and settles back.
+- **Glass_Surface**: The frosted background of Expanded Cards: a translucent tint with a soft highlight gradient and a faint light edge. Media Cards add a blurred, enlarged copy of the album artwork beneath the tint.
+- **Accent_Color**: A color derived automatically for a Card, from album artwork for Media Cards and from the source app icon for Notification Cards.
+- **Activity_Stack**: The ordered list of active Island_Events shown together, highest priority first.
+- **Secondary_Bubble**: A small round element beside the Compact pill that shows the second entry of the Activity_Stack.
+- **Source_Package**: The package name of the app that caused an Island_Event, such as the media session's app or the notification's app. Events with no single source app (charging, recording, system) have none.
+- **Foreground_Package**: The package of the app currently in the foreground, as reported by the Accessibility_Helper.
 
 ## Requirements
 
@@ -142,7 +153,7 @@ Clean-room rule: the implementation is built from these requirements only. No so
 3. WHEN the battery level changes while charging, THE Charging Card SHALL update the level in place.
 4. WHEN the charger is disconnected, THE Event_Router SHALL end the Charging Island_Event within 1 second.
 5. WHEN the battery reaches 100% while charging, THE Charging Card SHALL show the full status.
-6. THE Charging Event_Source SHALL rely on battery broadcasts and SHALL NOT poll battery state.
+6. THE Charging Event_Source SHALL detect charger connection, disconnection and level changes through battery broadcasts only, and SHALL read the charge current only as specified in Requirement 31.2.
 
 ### Requirement 8: Timer and stopwatch (F6)
 
@@ -285,7 +296,7 @@ Clean-room rule: the implementation is built from these requirements only. No so
 
 #### Acceptance Criteria
 
-1. THE Appearance screen SHALL let the user set background color, content color, opacity (20% to 100%), outline width (0 dp to 4 dp), outline color and corner radius.
+1. THE Appearance screen SHALL let the user set opacity (20% to 100%), outline width (0 dp to 4 dp) and corner radius. Colors are chosen automatically as specified in Requirement 33.
 2. THE Appearance screen SHALL offer light, dark and follow-system theme modes for the Island_Overlay and Settings_UI.
 3. WHERE the device runs Android 12 or later and dynamic color is enabled, THE Settings_UI SHALL use Material You dynamic colors.
 4. WHEN the user changes an appearance setting, THE Overlay_Controller SHALL apply it to the visible Island_Overlay within 100 ms.
@@ -309,8 +320,8 @@ Clean-room rule: the implementation is built from these requirements only. No so
 
 #### Acceptance Criteria
 
-1. WHERE the hide-on-lock-screen option is enabled, WHILE the keyguard is showing, THE Island_State_Machine SHALL keep the Island_Overlay in Hidden state.
-2. WHERE the hide-on-lock-screen option is disabled, WHILE the keyguard is showing, THE Island_Overlay SHALL hide notification text for apps whose notifications are marked private on the lock screen.
+1. WHERE the show-on-lock-screen option is disabled, WHILE the keyguard is showing, THE Island_State_Machine SHALL keep the Island_Overlay in Hidden state.
+2. WHERE the show-on-lock-screen option is enabled, WHILE the keyguard is showing, THE Island_Overlay SHALL hide notification text for apps whose notifications are marked private on the lock screen.
 3. WHILE the screen is off, THE Island_Service SHALL pause all animation and timer ticks.
 
 ### Requirement 22: Onboarding and permissions
@@ -337,7 +348,7 @@ Clean-room rule: the implementation is built from these requirements only. No so
 1. THE Home screen SHALL show the master toggle, a live Island_Overlay preview and the status of each permission.
 2. WHEN the user turns the master toggle on, THE Island_App SHALL start the Island_Service.
 3. WHEN the user turns the master toggle off, THE Island_App SHALL stop the Island_Service and remove the Island_Overlay.
-4. THE Appearance screen SHALL contain the size, position, color, theme and animation settings.
+4. THE Appearance screen SHALL contain the size, position, shape, theme and animation settings.
 5. THE Notifications screen SHALL contain the Allow_List picker, notification style, display duration (2 to 30 seconds) and filters.
 6. THE Integrations screen SHALL contain card enablement, card order and system event toggles.
 7. THE Gestures screen SHALL contain Gesture_Action assignments and haptic settings.
@@ -393,7 +404,7 @@ Clean-room rule: the implementation is built from these requirements only. No so
 #### Acceptance Criteria
 
 1. THE Island_App SHALL use Material Symbols Rounded (Apache-2.0) for standard UI glyphs, imported one icon at a time as vector drawable XML files.
-2. THE Island_App SHALL NOT depend on the androidx.compose.material:material-icons-core or material-icons-extended libraries.
+2. THE Island_App SHALL NOT depend on the androidx.compose.material:material-icons-extended library, and THE Island_App source code SHALL NOT reference the `Icons` object from material-icons-core, which is present only as a transitive dependency of material3.
 3. THE Island_App SHALL implement all animations with Compose animation APIs and vector graphics, without Lottie or bundled video or GIF files.
 4. THE Island_App SHALL provide an adaptive launcher icon with a monochrome layer for themed icons.
 5. THE Release_APK SHALL be built with R8 full mode code shrinking and resource shrinking enabled.
@@ -413,3 +424,121 @@ Clean-room rule: the implementation is built from these requirements only. No so
 3. THE repository SHALL contain an Apache-2.0 LICENSE file and a dependency licence list.
 4. THE repository SHALL contain a GitHub Actions workflow that runs unit tests, builds the Release_APK, checks the merged manifest for INTERNET and checks the Release_APK size limit.
 5. THE Island_App SHALL pass `gradlew test` with unit tests for the Island_State_Machine, Event_Router and notification filtering.
+
+### Requirement 29: Fine-tuning buttons for layout values
+
+**User Story:** As a user, I want plus and minus buttons beside the size and position sliders, so that I can line the island up with my camera cutout to the exact pixel.
+
+#### Acceptance Criteria
+
+1. THE Appearance screen SHALL show a minus Step_Button and a plus Step_Button beside each width, height, horizontal position and vertical position slider, for both portrait and landscape layouts.
+2. WHEN the user taps a Step_Button, THE Settings_UI SHALL change the value by 1 px in the button's direction.
+3. WHEN the user long-presses a Step_Button, THE Settings_UI SHALL change the value by 5 px in the button's direction, and SHALL repeat the 5 px change every 100 ms until the user releases the button.
+4. THE Settings_UI SHALL clamp every value changed by a Step_Button to the same limits that apply to the slider.
+5. WHILE a value is at its limit in a Step_Button's direction, THE Settings_UI SHALL show that Step_Button as disabled.
+6. WHEN the user releases a Step_Button, THE Settings_Store SHALL persist the final value.
+7. WHEN a width or height value set to "Auto" is changed by a Step_Button, THE Settings_UI SHALL start from the current derived size in pixels.
+
+### Requirement 30: Island on the lock screen and unlock animation
+
+**User Story:** As a user, I want to choose to see the island on my lock screen, and I want a short animation when I unlock my phone, so that the island feels part of the system.
+
+#### Acceptance Criteria
+
+1. THE Integrations screen SHALL offer a show-on-lock-screen switch, off by default.
+2. WHILE the Accessibility_Helper is connected, THE Overlay_Controller SHALL host the Island_Overlay in an Accessibility_Overlay window.
+3. WHILE the Accessibility_Helper is not connected, THE Overlay_Controller SHALL host the Island_Overlay in an app overlay window.
+4. IF the Accessibility_Helper is not enabled, THEN THE Integrations screen SHALL show the show-on-lock-screen switch as unavailable with a link to the accessibility disclosure.
+5. WHERE the show-on-lock-screen option is enabled, WHILE the keyguard is showing and no Island_Event is displayed, THE Island_Overlay SHALL show a closed lock glyph in the pill.
+6. THE Integrations screen SHALL offer an unlock-animation switch, on by default.
+7. WHERE the unlock-animation option is enabled, WHEN the device is unlocked, THE Overlay_Controller SHALL play the Unlock_Animation once the Island_Overlay is visible.
+8. THE Unlock_Animation SHALL complete within 900 ms multiplied by the inverse of the Animation_Speed.
+9. WHEN the Accessibility_Helper connects or disconnects while the Island_Service runs, THE Overlay_Controller SHALL move the Island_Overlay to the matching window type without losing the current Island_State.
+10. WHEN the Settings_Store holds a value saved under the earlier hide-on-lock-screen option, THE Settings_Store SHALL read it as the inverse show-on-lock-screen value.
+
+### Requirement 31: Charging power details
+
+**User Story:** As a user, I want the charging card to show charging power and speed, so that I can tell whether my charger is fast-charging.
+
+#### Acceptance Criteria
+
+1. THE Charging Island_Event SHALL carry battery level, charging status, charger type (AC, USB or wireless), battery voltage, charge current, charging power and estimated time to full, where the device reports them.
+2. WHILE a Charging Card is displayed, THE Charging Event_Source SHALL read the charge current at most once every 2 seconds, and SHALL NOT read it while no Charging Card is displayed or while the screen is off.
+3. THE Charging Event_Source SHALL compute charging power from the absolute charge current and the battery voltage, accepting current reported in either microamperes or milliamperes.
+4. IF the charge current or voltage is missing, or the computed power is outside 0.1 W to 200 W, THEN THE Charging Card SHALL hide the power, current and voltage values.
+5. THE Charging Card SHALL label the charging speed as Slow below 5 W, Normal from 5 W to below 18 W, and Fast from 18 W.
+6. THE Expanded Charging Card SHALL show the title with the speed label, the power and voltage in the form "7.4 W • 3.9 V", the battery percentage in large type, and an animated wave fill whose height matches the battery level.
+7. THE Compact Charging Card SHALL show a battery glyph filled to the battery level, the percentage and a charging bolt.
+8. WHEN the battery reaches 100% while charging, THE Charging Card SHALL show the full status in a green accent.
+
+### Requirement 32: Media card with artwork and controls
+
+**User Story:** As a user, I want to see the album art and control playback from the island, so that I can manage music from any app without opening the player.
+
+#### Acceptance Criteria
+
+1. THE Media Island_Event SHALL carry the album artwork from the media session metadata, held in memory only.
+2. WHEN artwork is available, THE Island_App SHALL derive the Media Card's Accent_Color from the artwork.
+3. WHEN the user taps a Compact Media Card with the tap Gesture_Action set to expand, THE Island_State_Machine SHALL move the Island_Overlay to Expanded state showing the artwork, title, artist, seek bar, elapsed time, remaining time, and previous, play/pause and next buttons.
+4. WHILE the user drags the seek bar, THE Expanded Media Card SHALL show the target position, and WHEN the user releases the seek bar, THE Island_App SHALL send a seek command to that position.
+5. IF the media session does not support seeking, THEN THE Expanded Media Card SHALL show the seek bar as progress only, without a drag handle.
+6. THE Expanded Media Card SHALL use a Glass_Surface tinted with the Accent_Color, or a neutral tint and a music glyph placeholder when no artwork is available.
+7. THE Compact Media Card SHALL show the artwork as a rounded thumbnail and an animated equaliser tinted with the Accent_Color.
+
+### Requirement 33: Automatic glass appearance
+
+**User Story:** As a user, I want the island to color itself automatically with a frosted-glass look, so that it matches whatever I am doing without manual color settings.
+
+#### Acceptance Criteria
+
+1. THE Appearance screen SHALL NOT offer background color, content color or outline color settings.
+2. THE Island_Overlay SHALL draw Resting and Compact states with an opaque black fill, so that the pill blends with the camera cutout.
+3. THE Island_Overlay SHALL draw every Expanded Card on a Glass_Surface with rounded corners that match the corner radius setting.
+4. WHILE a Media Card with artwork is Expanded, THE Island_Overlay SHALL draw a blurred, enlarged copy of the artwork beneath the Glass_Surface tint.
+5. THE Island_Overlay SHALL tint each Expanded Card with its Accent_Color when one exists, and with a neutral dark tint otherwise.
+6. THE Island_Overlay SHALL choose white or black content color for each Card so that the contrast ratio against the Card's tint is at least 4.5:1.
+7. THE Island_Overlay SHALL draw the outline in the content color at 20% alpha, using the outline width setting.
+8. THE Island_Overlay SHALL apply the opacity setting to the Glass_Surface tint of Expanded Cards.
+9. WHEN the Settings_Store holds values saved under the earlier color settings, THE Settings_Store SHALL ignore them.
+
+### Requirement 34: Activity stack
+
+**User Story:** As a user, I want to see every running activity when several are active, so that music and charging can both be visible at once.
+
+#### Acceptance Criteria
+
+1. WHILE the Activity_Stack holds two or more Island_Events and the Island_Overlay is in Compact state, THE Island_Overlay SHALL show the first Island_Event in the pill and the second in a Secondary_Bubble beside the pill.
+2. WHEN the user taps the pill or the Secondary_Bubble with the tap Gesture_Action set to expand, THE Island_State_Machine SHALL move the Island_Overlay to Expanded state showing up to three Expanded Cards from the Activity_Stack, stacked vertically in priority order.
+3. WHILE the Activity_Stack holds more than three Island_Events in Expanded state, THE Island_Overlay SHALL show a label with the number of Island_Events not shown.
+4. THE Event_Router SHALL order the Activity_Stack by priority, with ties going to the newest postedAtMs and then the key, so that its first entry is the displayed Island_Event.
+5. THE Island_Overlay SHALL let the user operate the controls of every Card in the Activity_Stack independently.
+6. WHEN an Island_Event in the Activity_Stack ends while the Island_Overlay is Expanded, THE Island_Overlay SHALL animate that Card out and move the remaining Cards into place with a spring.
+7. IF the stacked Cards are taller than 60% of the screen height, THEN THE Island_Overlay SHALL make the stack scrollable.
+
+### Requirement 35: Hide an activity while its app is open
+
+**User Story:** As a user, I want the island to hide an activity while I am in the app it comes from, so that I do not see the Spotify card while Spotify is open.
+
+#### Acceptance Criteria
+
+1. THE Event_Sources SHALL set the Source_Package of each Island_Event that comes from a single app, including Media, Notification, Timer, Transfer, Navigation and Call events.
+2. WHERE the hide-while-app-open option is enabled, WHILE the Foreground_Package equals an Island_Event's Source_Package, THE Event_Router SHALL leave that Island_Event out of the displayed Island_Event and the Activity_Stack, and SHALL keep it active.
+3. WHEN the Foreground_Package changes to a package other than an Island_Event's Source_Package, THE Island_Overlay SHALL show that Island_Event again within 500 ms.
+4. WHILE every active Island_Event is left out under criterion 2, THE Island_State_Machine SHALL keep the Island_Overlay in Resting state.
+5. THE Integrations screen SHALL offer a hide-while-app-open switch, on by default.
+6. IF the Accessibility_Helper is not enabled, THEN THE Integrations screen SHALL show the hide-while-app-open switch as unavailable with a link to the accessibility disclosure, and THE Event_Router SHALL leave out no Island_Event.
+7. THE Accessibility_Helper SHALL ignore window changes from the system UI, input methods and the Island_App itself when updating the Foreground_Package.
+
+### Requirement 36: Modern visual style and motion
+
+**User Story:** As a user, I want the island to look and move like a modern system component, so that it feels polished.
+
+#### Acceptance Criteria
+
+1. THE Island_Overlay SHALL use filled Material Symbols Rounded glyphs for Card icons.
+2. WHEN the Island_Overlay changes between Compact and Expanded state, THE Island_Overlay SHALL morph size and corner radius with a spring and SHALL fade and scale Card content in after the size change is more than half complete.
+3. WHILE the user presses the Island_Overlay, THE Island_Overlay SHALL scale down to 96% and SHALL spring back on release.
+4. THE Cards SHALL animate their indicators: an equaliser for playing media, a moving wave with rising bubbles for charging, a pulsing ring for recording, a sweeping ring for transfers, and rolling digits for timers and call durations.
+5. THE Island_Overlay SHALL render numbers with tabular figures in the system font.
+6. THE Settings_UI SHALL group settings into rounded cards with section headers, and SHALL show each setting icon inside a tonal circle.
+7. WHILE the system "remove animations" setting is on, THE Island_Overlay SHALL show the animated indicators of criterion 4 as static images.

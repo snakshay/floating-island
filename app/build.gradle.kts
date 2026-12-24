@@ -196,6 +196,33 @@ abstract class CheckDependenciesTask : DefaultTask() {
     }
 }
 
+/** Fails when a source file references the Compose icons package (requirement 27.2). */
+abstract class CheckNoIconsImportTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @TaskAction
+    fun check() {
+        val needle = "androidx.compose.material.icons"
+        val offenders = sources.files
+            .filter { it.isFile && it.extension in setOf("kt", "java", "kts") }
+            .filter { it.readText().contains(needle) }
+            .map { it.name }
+        if (offenders.isNotEmpty()) {
+            throw GradleException("Files reference $needle: $offenders")
+        }
+    }
+}
+
+val checkNoIconsImport = tasks.register<CheckNoIconsImportTask>("checkNoIconsImport") {
+    group = "verification"
+    description = "Fails if any file under app/src references androidx.compose.material.icons."
+    sources.from(fileTree("src"))
+}
+
+tasks.named("check") { dependsOn(checkNoIconsImport) }
+
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         val cap = variant.name.replaceFirstChar { it.uppercase() }
@@ -248,8 +275,10 @@ androidComponents {
             )
             denyPatterns.set(
                 listOf(
-                    // Icon packs and animation libraries.
-                    "^androidx\\.compose\\.material:material-icons",
+                    // Icon packs and animation libraries. material-icons-core is allowed because
+                    // material3 depends on it and R8 strips the unused icons; the large
+                    // material-icons-extended pack stays banned.
+                    "^androidx\\.compose\\.material:material-icons-extended",
                     "^com\\.airbnb\\.android:lottie",
                     "^io\\.github\\.alexzhirkevich:compottie",
                     // Analytics.

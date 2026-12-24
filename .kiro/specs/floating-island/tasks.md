@@ -247,13 +247,196 @@ Tasks marked with `*` are optional and can be skipped for a faster first build. 
     - Default card order (3.6), notification style to initial state (4.7, 4.8), call-name fallback (12.8), Bluetooth without names (13.6), haptic pattern list (16.2), animation presets (20.2), manufacturer to instruction key (24.7), sticky restart return value (24.4), first-run onboarding flag (22.1).
     - _Requirements: 3.6, 4.7, 4.8, 12.8, 13.6, 16.2, 20.2, 22.1, 24.4, 24.7, 28.5_
 
-- [ ] 17. Final checkpoint: release build and device tests
+- [x] 17. Version 2: dependency check
+  - [x] 17.1 Narrow the icon rule and add a source check
+    - The `checkDependencies` deny list now bans `material-icons-extended` only. This change is already in `app/build.gradle.kts`, so check it.
+    - Add `checkNoIconsImport`, which fails if any file under `app/src` references `androidx.compose.material.icons`. Run it from `check`, and add it to the CI workflow and the README table.
+    - _Requirements: 27.2_
+
+- [x] 18. Version 2: core models and helpers
+  - [x] 18.1 Extend the models and settings, and keep `:app` compiling
+    - In `Model.kt`:
+      - Add `IslandEvent.sourcePackage`, and the enums `PlugType` and `ChargeSpeed`.
+      - Add `Notification.accentColor`.
+      - Add `Media.artworkKey`, `Media.accentColor` and `Media.canSeek`.
+      - Add `Charging.plug`, `Charging.voltageMv`, `Charging.powerMw` and `Charging.timeToFullMs`.
+      - Give every new field a default.
+    - In `EventRouter.kt`, add `RouterConfig.suppressedPackage`.
+    - In `Settings.kt`:
+      - Replace `hideOnLockScreen` with `showOnLockScreen` (default false).
+      - Add `unlockAnimation` (default true) and `hideWhileAppOpen` (default true).
+      - Remove `Appearance.background`, `Appearance.content` and `Appearance.outlineColor`.
+    - In `SettingsCodec`:
+      - Read the legacy `hideOnLockScreen` key as its inverse when `showOnLockScreen` is missing.
+      - Ignore the legacy color keys.
+    - Update every `:app` use of the removed or renamed fields so the app still compiles:
+      - `HideReasonDetector`, `IslandOverlay`, the cards, `AppearanceScreen`, `IntegrationsScreen` and `SettingsRepository`.
+      - Use a fixed black fill and white content in the overlay for now.
+      - Rename `setHideOnLockScreen` to `setShowOnLockScreen`, and add setters for the two new switches.
+    - _Requirements: 21.1, 30.10, 33.1, 33.9, 35.1, 35.5_
+  - [ ]* 18.2 Write example tests for the settings migration
+    - Decoding a map with only `hideOnLockScreen = true` gives `showOnLockScreen = false`, and decoding `false` gives `true`.
+    - Decoding a map that still has the legacy color keys succeeds and returns the defaults for everything else.
+    - _Requirements: 30.10, 33.9_
+  - [x] 18.3 Add `visible`, `stack` and `hiddenCount` to `RouterState`, and build `displayed` on `visible`
+    - `visible` returns the active events minus those whose `sourcePackage` equals `config.suppressedPackage`, in priority order (ties: newest `postedAtMs`, then key).
+    - Existing behavior must not change when `suppressedPackage` is null.
+    - _Requirements: 34.2, 34.3, 34.4, 35.2, 35.3, 35.4_
+  - [ ]* 18.4 Write property test for the activity stack order
+    - **Property 23: Activity stack order**
+    - **Validates: Requirements 34.1, 34.2, 34.3, 34.4**
+  - [ ]* 18.5 Write property test for foreground suppression
+    - **Property 24: Foreground suppression**
+    - **Validates: Requirements 35.2, 35.3, 35.4, 35.6**
+  - [x] 18.6 Implement the version 2 pure helpers
+    - The design's "New pure helpers" table lists them:
+      - `LayoutStepper`: `step`, `canStep`, `TAP_STEP`, `HOLD_STEP`, plus `stepsForHold(heldMs, timeoutMs = 400, intervalMs = 100)`.
+      - `ChargePower.watts` and `ChargeSpeed.of`.
+      - `ColorMath`, `ContentColor.on`, `AccentColor.from`, `GlassTint.alpha` and `ForegroundFilter.accept`.
+    - _Requirements: 29.2, 29.3, 29.4, 29.5, 31.3, 31.4, 31.5, 32.2, 33.5, 33.6, 33.8, 35.7_
+  - [ ]* 18.7 Write property test for layout stepping
+    - **Property 22: Layout stepping stays in range**
+    - **Validates: Requirements 29.2, 29.3, 29.4, 29.5**
+  - [ ]* 18.8 Write property test for content color legibility
+    - **Property 25: Content color is legible**
+    - **Validates: Requirements 32.2, 33.5, 33.6**
+  - [ ]* 18.9 Write property test for charging power normalization
+    - **Property 26: Charging power normalization**
+    - **Validates: Requirements 31.3, 31.4, 31.5**
+
+- [x] 19. Checkpoint: core module builds and tests pass (version 2)
+  - Ask the user to run `gradlew :core:test` and `gradlew assembleDebug` on the build machine and report failures. Fix every reported error before continuing.
+
+- [x] 20. Version 2: overlay hosting and lock screen
+  - [x] 20.1 Add `OverlayHost` and move the window when the Accessibility_Helper connects
+    - `OverlayHost` interface with `AppOverlayHost` (`TYPE_APPLICATION_OVERLAY`) and `AccessibilityOverlayHost` (the connected service's `WindowManager`, `TYPE_ACCESSIBILITY_OVERLAY`).
+    - `OverlayController.switchHost(host)` reuses the `ComposeView` and the lifecycle owner. If adding to the new host fails, it stays on the old host.
+    - `IslandAccessibilityService` exposes `windowManagerOrNull()`, filters `foregroundPackage` through `ForegroundFilter` and debounces it by 250 ms.
+    - The controller follows `IslandAccessibilityService.connected`.
+    - _Requirements: 30.2, 30.3, 30.9, 35.7_
+  - [x] 20.2 Implement the lock glyph and the Unlock_Animation
+    - `HideReasonDetector` uses `showOnLockScreen` and exposes `unlocks: SharedFlow<Long>` from `ACTION_USER_PRESENT`.
+    - The controller adds `locked` and `unlockToken` to `UiModel`, respecting the `unlockAnimation` setting.
+    - In `IslandOverlay`, `LockGlyph` uses two Canvas paths (body and shackle). `UnlockAnimation` runs the three-step sequence from the design, divided by the Animation_Speed, and is skipped when system animations are off.
+    - _Requirements: 21.1, 30.5, 30.7, 30.8_
+
+- [x] 21. Version 2: source metadata
+  - [x] 21.1 Add artwork, accent, seek support and source package to `MediaSessionSource`
+    - Read the artwork from the album art, art or display icon metadata, scaled to at most 256 px. Store it in a new in-memory `ArtworkStore`, which clears the entry when the event ends.
+    - Compute the accent from a 32 × 32 copy with `AccentColor.from`.
+    - Set `canSeek` from `ACTION_SEEK_TO`, and `sourcePackage` from the controller's package.
+    - _Requirements: 32.1, 32.2, 32.5, 35.1_
+  - [x] 21.2 Add source package and app-icon accent to `IslandNotificationListener`
+    - Set `sourcePackage = sbn.packageName` for every event type the listener builds.
+    - Compute the accent from a 24 × 24 render of the app icon, kept in a 32-entry LRU cache. Use null on failure.
+    - _Requirements: 33.5, 35.1_
+  - [x] 21.3 Add charger type, voltage, power and time to full to `ChargingSource`
+    - Read the plug type and voltage from `ACTION_BATTERY_CHANGED`, and the time to full from `computeChargeTimeRemaining()`.
+    - While `chargingVisible` (a `StateFlow<Boolean>` passed in from the controller) is true and the screen is on, read `BATTERY_PROPERTY_CURRENT_NOW` every 2 s. Compute power with `ChargePower.watts`, and resubmit in place only when it changes by more than 0.1 W.
+    - _Requirements: 31.1, 31.2, 31.3, 31.4_
+
+- [x] 22. Version 2: stack, suppression and glass
+  - [x] 22.1 Wire suppression, the stack and window sizing in `IslandController`
+    - Set `config.suppressedPackage` from the foreground package when `hideWhileAppOpen` is on and the helper is connected.
+    - Add `stack`, `hiddenCount` and `secondary` (stack[1] while Compact) to `UiModel`.
+    - In `rectFor`:
+      - The Compact width covers the pill, a 6 dp gap and the bubble, on the side with more room.
+      - The Expanded height comes from the design's height table plus 8 dp gaps, corrected by `onStackMeasured(px)` and capped at 60% of the screen.
+    - Publish `chargingVisible` and pass it to `ChargingSource` in `IslandService`.
+    - _Requirements: 34.1, 34.2, 34.7, 35.2, 35.3, 35.4, 31.2_
+  - [x] 22.2 Implement `GlassCard` and the opaque pill
+    - Create the new file `overlay/cards/GlassCard.kt`:
+      - Tint (accent or neutral `#1C1C1E`) at `GlassTint.alpha(opacity)`.
+      - A white 8%-to-0% highlight gradient.
+      - A 1 dp edge in content color at 20% alpha, or `outlineDp` when set.
+      - An optional artwork underlay drawn with `Modifier.blur(40.dp)` on API 31+, and a 16 px downscaled bitmap stretched up on API 29 and 30.
+      - Content color from `ContentColor.on`.
+    - Draw the pill in `IslandOverlay` opaque black in Resting and Compact.
+    - _Requirements: 33.2, 33.3, 33.4, 33.5, 33.6, 33.7, 33.8_
+  - [x] 22.3 Render the Secondary_Bubble and the stacked Expanded Cards in `IslandOverlay`
+    - Show the bubble beside the Compact pill. A tap on it runs the tap Gesture_Action.
+    - In Expanded state, show up to three `GlassCard`s in priority order:
+      - Cards enter and leave with `AnimatedVisibility` and move into place with a spring.
+      - Show a "+N more" label when `hiddenCount` is above 0.
+      - Use `verticalScroll` beyond 60% of the screen height, and report the measured height through `onStackMeasured`.
+    - Each card has independent callbacks. Swipe up on a Notification Card ends only that event.
+    - Add a press scale to 0.96 with a spring back, and fade and scale content in once more than half of the size spring is done.
+    - _Requirements: 34.1, 34.2, 34.3, 34.5, 34.6, 34.7, 36.2, 36.3_
+
+- [x] 23. Version 2: card redesign
+  - [x] 23.1 Import the filled card icons
+    - Download Material Symbols Rounded (FILL = 1, weight 500) as `ic_<name>_fill.xml` for these icons:
+      - play_arrow, pause, skip_next, skip_previous
+      - music_note, bolt, call, call_end
+      - notifications, timer, download, upload, navigation, mic
+      - wifi, bluetooth, airplanemode_active, do_not_disturb_on, vpn_key, usb, lock
+    - Remove the tint attribute and record the source in `docs/design-decisions.md`. If downloads fail, author the paths and record that instead.
+    - _Requirements: 36.1, 27.1_
+  - [x] 23.2 Rebuild the Media Card in a new file, `overlay/cards/MediaCard.kt`
+    - Compact layout: rounded artwork thumbnail, plus a four-bar equaliser with random phases, tinted with the accent.
+    - Expanded layout:
+      - Artwork, title and artist on a `GlassCard` with the artwork underlay.
+      - A seek bar that keeps a local position while dragging and sends `onSeekTo` on release. It is progress-only when `canSeek` is false.
+      - Elapsed time and remaining time (shown as `-m:ss`).
+      - Filled previous, play/pause and next buttons, with play/pause in a large white circle.
+    - Use a music placeholder when there is no artwork.
+    - Remove the old Media renderer from `Cards.kt`.
+    - _Requirements: 32.3, 32.4, 32.5, 32.6, 32.7_
+  - [x] 23.3 Rebuild the Charging Card in a new file, `overlay/cards/ChargingCard.kt`
+    - Compact layout: battery glyph filled to the level, the percentage and a bolt.
+    - Expanded layout:
+      - The title "Charging", "Fast charging" or "Slow charging" from `ChargeSpeed`, and "W • V" when power is known.
+      - The large percentage.
+      - Two sine-wave layers drifting in opposite directions, at a height matching the level, with rising bubbles.
+      - Orange accent, or green when full.
+    - Hide the values when power is null.
+    - Remove the old Charging renderer from `Cards.kt`.
+    - _Requirements: 31.5, 31.6, 31.7, 31.8_
+  - [x] 23.4 Add `RollingNumber` and modernize the remaining indicators
+    - `RollingNumber` has per-digit vertical slide and uses tabular figures (`fontFeatureSettings = "tnum"`).
+    - Use it in the Timer, Call and Recording cards.
+    - Add a pulsing ring for Recording and a gradient sweep ring for Transfer, and switch all cards to the filled icons.
+    - With system animations off, show every indicator as a static image.
+    - _Requirements: 36.4, 36.5, 36.7_
+
+- [x] 24. Version 2: settings screens
+  - [x] 24.1 Add the settings UI kit and apply it to every screen
+    - `SettingsGroup` (rounded card with header) and `SettingRow` (icon in a tonal circle, title, subtitle, trailing slot), in `ui/components/`.
+    - Apply them to Home, Appearance, Notifications, Integrations, Gestures and About.
+    - _Requirements: 36.6_
+  - [x] 24.2 Remove the color pickers and add Step_Buttons on the Appearance screen
+    - Remove the color section and its strings.
+    - `StepperSliderRow` combines the slider with minus and plus `RepeatingStepButton`s, using `LayoutStepper`:
+      - A tap steps 1 px.
+      - A hold steps 5 px at once and then every 100 ms, with a tick haptic when haptics are on.
+      - A button is disabled at its limit, and every step is written through the layout updaters.
+    - "Auto" width and height start from the size derived with `IslandLayout.compute` from the activity's display cutout.
+    - _Requirements: 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.7, 33.1_
+  - [x] 24.3 Add the version 2 switches to the Integrations screen
+    - Show on lock screen, unlock animation, and hide while the app is open.
+    - Without the Accessibility_Helper, the lock-screen and hide-while-open switches show as unavailable, with a button to the accessibility disclosure.
+    - _Requirements: 30.1, 30.4, 30.6, 35.5, 35.6_
+  - [ ]* 24.4 Write an example test for the hold cadence
+    - `LayoutStepper.stepsForHold`: 0 steps before 400 ms, 1 step at 400 ms, and 1 more for every further 100 ms.
+    - _Requirements: 29.3_
+  - [x] 24.5 Update the device documentation
+    - Add the version 2 checks to `docs/device-test-checklist.md` and `docs/testing-on-phone.md`:
+      - lock-screen display with the helper on and off, and the unlock animation;
+      - charging power on several chargers;
+      - media artwork and accent with Spotify;
+      - seek scrubbing;
+      - the stack with media plus charging;
+      - hiding the card while Spotify is open.
+    - _Requirements: 30.2, 31.1, 32.1, 34.1, 35.2_
+
+- [x] 25. Final checkpoint: release build and device tests
   - Ask the user to run `gradlew test` and `gradlew assembleRelease` on the build machine, confirm the APK size check passes, and work through `docs/device-test-checklist.md`. Fix every reported problem.
 
 ## Notes
 
 - Each property test task maps to exactly one property in the design and carries the comment `Feature: floating-island, Property N: <title>`.
-- Tasks that use Android APIs cannot be compiled on this machine. Checkpoints 13 and 17 are where the user builds and reports problems.
+- Tasks that use Android APIs cannot be compiled on this machine. Checkpoints 13, 19 and 25 are where the user builds and reports problems.
+- Tasks 17 to 24 are version 2 (Requirements 29 to 36), added after the first device build.
 - Risks listed in the design (VPN detection, fullscreen detection, Gradle wrapper download) have fallbacks noted in tasks 1.2 and 11.6.
 
 ## Task Dependency Graph
@@ -278,7 +461,15 @@ Tasks marked with `*` are optional and can be skipped for a faster first build. 
     { "id": 14, "tasks": ["13"] },
     { "id": 15, "tasks": ["14.1"] },
     { "id": 16, "tasks": ["14.2", "14.3", "14.4", "14.5", "14.6", "14.7", "14.8"] },
-    { "id": 17, "tasks": ["17"] }
+    { "id": 17, "tasks": ["17.1", "18.1"] },
+    { "id": 18, "tasks": ["18.2", "18.3", "18.6"] },
+    { "id": 19, "tasks": ["18.4", "18.5", "18.7", "18.8", "18.9"] },
+    { "id": 20, "tasks": ["19"] },
+    { "id": 21, "tasks": ["20.1", "21.1", "21.2", "21.3", "22.2", "23.1", "24.1"] },
+    { "id": 22, "tasks": ["20.2", "23.2", "23.3", "24.2", "24.3"] },
+    { "id": 23, "tasks": ["22.1", "23.4", "24.4"] },
+    { "id": 24, "tasks": ["22.3", "24.5"] },
+    { "id": 25, "tasks": ["25"] }
   ]
 }
 ```

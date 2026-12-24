@@ -11,11 +11,8 @@ data class LayoutSettings(
 )
 
 data class Appearance(
-    val background: Int = 0xFF000000.toInt(),
-    val content: Int = 0xFFFFFFFF.toInt(),
     val opacityPercent: Int = 100,
     val outlineDp: Int = 0,
-    val outlineColor: Int = 0xFFFFFFFF.toInt(),
     val cornerRadiusDp: Int = 20,
     val theme: ThemeMode = ThemeMode.System,
     val dynamicColor: Boolean = true,
@@ -70,7 +67,9 @@ data class Settings(
     val gestures: GestureMap = GestureMap.Default,
     val haptics: HapticSettings = HapticSettings(),
     val system: Set<SystemKind> = SystemKind.entries.toSet(),
-    val hideOnLockScreen: Boolean = true,
+    val showOnLockScreen: Boolean = false,
+    val unlockAnimation: Boolean = true,
+    val hideWhileAppOpen: Boolean = true,
     val excludedApps: Set<String> = emptySet(),
     /** Package opened by the LaunchApp gesture action. Null when none is chosen. */
     val launchPackage: String? = null,

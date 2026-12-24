@@ -18,7 +18,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -111,7 +113,22 @@ internal fun RecordingPulse(color: Color, modifier: Modifier = Modifier.size(18.
         val c = center
         val dot = size.minDimension * 0.28f
         val maxR = size.minDimension / 2f
-        drawCircle(color.copy(alpha = (1f - phase) * 0.6f), radius = dot + (maxR - dot) * phase, center = c)
+        val w = size.minDimension * 0.06f
+        if (animationsOff) {
+            // Static image: dot with a fixed thin ring.
+            drawCircle(color.copy(alpha = 0.5f), radius = maxR - w, center = c, style = Stroke(w))
+        } else {
+            // Two pulsing rings, half a cycle apart.
+            for (shift in floatArrayOf(0f, 0.5f)) {
+                val ph = (phase + shift) % 1f
+                drawCircle(
+                    color.copy(alpha = (1f - ph) * 0.7f),
+                    radius = dot + (maxR - w - dot) * ph,
+                    center = c,
+                    style = Stroke(w),
+                )
+            }
+        }
         drawCircle(color, radius = dot, center = c)
     }
 }
@@ -149,14 +166,34 @@ internal fun TransferRing(
                 drawPath(check, color, style = Stroke(w, cap = StrokeCap.Round))
             }
             indeterminate -> {
+                // Gradient sweep ring: the tail fades into the head. Static when animations are off.
                 val start = if (animationsOff) -90f else spin - 90f
-                drawArc(color, start, 100f, false, topLeft, arcSize, style = Stroke(w, cap = StrokeCap.Round))
+                sweepArc(color, start, 100f, topLeft, arcSize, w)
             }
-            else -> drawArc(
-                color, -90f, 360f * fraction.coerceIn(0f, 1f), false, topLeft, arcSize,
-                style = Stroke(w, cap = StrokeCap.Round),
-            )
+            else -> sweepArc(color, -90f, 360f * fraction.coerceIn(0f, 1f), topLeft, arcSize, w)
         }
+    }
+}
+
+/** Arc starting at [startAngle] whose stroke is a sweep gradient from faint tail to solid head. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.sweepArc(
+    color: Color,
+    startAngle: Float,
+    sweep: Float,
+    topLeft: Offset,
+    arcSize: Size,
+    strokeWidth: Float,
+) {
+    if (sweep <= 0.5f) return
+    val end = (sweep / 360f).coerceIn(0.01f, 1f)
+    val brush = Brush.sweepGradient(
+        0f to color.copy(alpha = 0.3f),
+        end to color,
+        1f to color,
+        center = center,
+    )
+    rotate(startAngle, pivot = center) {
+        drawArc(brush, 0f, sweep, false, topLeft, arcSize, style = Stroke(strokeWidth, cap = StrokeCap.Round))
     }
 }
 

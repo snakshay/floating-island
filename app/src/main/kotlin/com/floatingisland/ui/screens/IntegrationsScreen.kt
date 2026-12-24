@@ -1,4 +1,4 @@
-﻿package com.floatingisland.ui.screens
+package com.floatingisland.ui.screens
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +21,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,11 +47,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.floatingisland.AppGraph
+import com.floatingisland.IslandAccessibilityService
 import com.floatingisland.R
 import com.floatingisland.core.CardType
 import com.floatingisland.core.ListReorder
 import com.floatingisland.core.Settings
 import com.floatingisland.core.SystemKind
+import com.floatingisland.ui.components.SettingsGroup
+import com.floatingisland.ui.components.SwitchSettingRow
 import com.floatingisland.ui.permissions.AppPermission
 import com.floatingisland.ui.permissions.PermissionState
 import com.floatingisland.ui.permissions.rememberPermissionState
@@ -72,6 +76,9 @@ fun IntegrationsScreen(
 
     // Permission explanation shown before asking (Requirement 22.2).
     var explain by remember { mutableStateOf<AppPermission?>(null) }
+    var showDisclosure by remember { mutableStateOf(false) }
+    val helperConnected by IslandAccessibilityService.connected.collectAsState()
+    val helperAvailable = helperConnected || IslandAccessibilityService.isEnabled()
 
     // Drag state. localOrder follows the saved order except while a drag is in progress.
     val savedOrder = remember(settings.cards.order) { completeOrder(settings.cards.order) }
@@ -121,7 +128,7 @@ fun IntegrationsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.int_cards_title), style = MaterialTheme.typography.titleMedium)
+        SettingsGroup(stringResource(R.string.int_cards_title)) {
         Text(stringResource(R.string.int_cards_hint), style = MaterialTheme.typography.bodyMedium)
 
         Column(verticalArrangement = Arrangement.spacedBy(ROW_SPACING)) {
@@ -178,14 +185,15 @@ fun IntegrationsScreen(
                 )
             }
         }
+        }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.int_system_title), style = MaterialTheme.typography.titleMedium)
+        SettingsGroup(stringResource(R.string.int_system_title)) {
+            run {
                 Text(stringResource(R.string.int_system_hint), style = MaterialTheme.typography.bodyMedium)
                 SystemKind.entries.forEach { kind ->
                     IntegrationSwitchRow(
                         label = stringResource(systemKindLabel(kind)),
+                        icon = systemKindIcon(kind),
                         checked = kind in settings.system,
                         onChange = { setSystemKind(kind, it) },
                     )
@@ -198,17 +206,57 @@ fun IntegrationsScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.int_lock_title), style = MaterialTheme.typography.titleMedium)
+        SettingsGroup(stringResource(R.string.int_lock_title)) {
+            run {
                 IntegrationSwitchRow(
-                    label = stringResource(R.string.int_lock_hide),
-                    checked = settings.hideOnLockScreen,
-                    onChange = { on -> scope.launch { graph.settings.setHideOnLockScreen(on) } },
+                    label = stringResource(R.string.int_lock_show),
+                    icon = R.drawable.ic_lock,
+                    checked = settings.showOnLockScreen && helperAvailable,
+                    onChange = { on -> scope.launch { graph.settings.setShowOnLockScreen(on) } },
+                    enabled = helperAvailable,
+                    subtitle = if (helperAvailable) null else stringResource(R.string.int_helper_unavailable),
                 )
+                IntegrationSwitchRow(
+                    label = stringResource(R.string.int_lock_unlock_anim),
+                    icon = R.drawable.ic_lock_fill,
+                    checked = settings.unlockAnimation,
+                    onChange = { on -> scope.launch { graph.settings.setUnlockAnimation(on) } },
+                )
+                IntegrationSwitchRow(
+                    label = stringResource(R.string.int_hide_while_app_open),
+                    icon = R.drawable.ic_visibility_off,
+                    checked = settings.hideWhileAppOpen && helperAvailable,
+                    onChange = { on -> scope.launch { graph.settings.setHideWhileAppOpen(on) } },
+                    enabled = helperAvailable,
+                    subtitle = if (helperAvailable) null else stringResource(R.string.int_helper_unavailable),
+                )
+                if (!helperAvailable) {
+                    TextButton(onClick = { showDisclosure = true }) {
+                        Text(stringResource(R.string.int_helper_learn_more))
+                    }
+                }
                 Text(stringResource(R.string.int_lock_hint), style = MaterialTheme.typography.bodyMedium)
             }
         }
+    }
+
+    if (showDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showDisclosure = false },
+            title = { Text(stringResource(R.string.onboarding_accessibility_disclosure_title)) },
+            text = { Text(stringResource(R.string.onboarding_accessibility_disclosure_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    perms.request(AppPermission.Accessibility)
+                    showDisclosure = false
+                }) {
+                    Text(stringResource(R.string.int_helper_continue))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDisclosure = false }) { Text(stringResource(R.string.int_perm_later)) }
+            },
+        )
     }
 
     explain?.let { permission ->
@@ -345,17 +393,26 @@ private fun PermissionExplainDialog(
 }
 
 @Composable
-private fun IntegrationSwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics { })
-    }
+private fun IntegrationSwitchRow(
+    label: String,
+    icon: Int,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    subtitle: String? = null,
+) {
+    SwitchSettingRow(title = label, checked = checked, onChange = onChange, icon = icon, subtitle = subtitle, enabled = enabled)
+}
+
+private fun systemKindIcon(k: SystemKind): Int = when (k) {
+    SystemKind.Wifi -> R.drawable.ic_wifi
+    SystemKind.Bluetooth -> R.drawable.ic_bluetooth
+    SystemKind.Hotspot -> R.drawable.ic_phone_android
+    SystemKind.Vpn -> R.drawable.ic_vpn_key_fill
+    SystemKind.Usb -> R.drawable.ic_usb_fill
+    SystemKind.Airplane -> R.drawable.ic_airplanemode_active
+    SystemKind.Ringer -> R.drawable.ic_volume_up
+    SystemKind.Dnd -> R.drawable.ic_do_not_disturb_on
 }
 
 /** The saved order, with any missing card types appended so every card stays listed. */

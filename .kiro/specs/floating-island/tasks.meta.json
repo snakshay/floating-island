@@ -893,6 +893,439 @@
         "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
         "timestamp": 1798111759422
       }
+    ],
+    "17.1 Narrow the icon rule and add a source check": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126844911
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126862400
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127832469
+      }
+    ],
+    "18.1 Extend the models and settings, and keep `:app` compiling": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126845518
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126865608
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127833703
+      }
+    ],
+    "18.3 Add `visible`, `stack` and `hiddenCount` to `RouterState`, and build `displayed` on `visible`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126845906
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127837334
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127886302
+      }
+    ],
+    "18.6 Implement the version 2 pure helpers": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126846181
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127839858
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127887096
+      }
+    ],
+    "19. Checkpoint: core module builds and tests pass (version 2)": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126847187
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127908370
+      }
+    ],
+    "20.1 Add `OverlayHost` and move the window when the Accessibility_Helper connects": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126847523
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127913234
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128133886
+      }
+    ],
+    "20.2 Implement the lock glyph and the Unlock_Animation": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126847942
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128427704
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128451707
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128715609
+      }
+    ],
+    "21.1 Add artwork, accent, seek support and source package to `MediaSessionSource`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126848294
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127915434
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128134544
+      }
+    ],
+    "21.2 Add source package and app-icon accent to `IslandNotificationListener`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126849483
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127918580
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128135421
+      }
+    ],
+    "21.3 Add charger type, voltage, power and time to full to `ChargingSource`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126849848
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127925265
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128135864
+      }
+    ],
+    "22.1 Wire suppression, the stack and window sizing in `IslandController`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126850086
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128722045
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128819639
+      }
+    ],
+    "22.2 Implement `GlassCard` and the opaque pill": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126850716
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128143158
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128422172
+      }
+    ],
+    "22.3 Render the Secondary_Bubble and the stacked Expanded Cards in `IslandOverlay`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126851864
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128822796
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798129002571
+      }
+    ],
+    "23.1 Import the filled card icons": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126852194
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127926480
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128137601
+      }
+    ],
+    "23.2 Rebuild the Media Card in a new file, `overlay/cards/MediaCard.kt`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126852720
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128429908
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128454136
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128716407
+      }
+    ],
+    "23.3 Rebuild the Charging Card in a new file, `overlay/cards/ChargingCard.kt`": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126853088
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128432740
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128456564
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128717206
+      }
+    ],
+    "23.4 Add `RollingNumber` and modernize the remaining indicators": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126854408
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128723468
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128819128
+      }
+    ],
+    "24.1 Add the settings UI kit and apply it to every screen": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126854712
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128145219
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128422706
+      }
+    ],
+    "24.2 Remove the color pickers and add Step_Buttons on the Appearance screen": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126854920
+      },
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128434838
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128458105
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128717740
+      }
+    ],
+    "24.3 Add the version 2 switches to the Integrations screen": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126855339
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128460406
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128718312
+      }
+    ],
+    "24.5 Update the device documentation": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126856410
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128824083
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798129003149
+      }
+    ],
+    "25. Final checkpoint: release build and device tests": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798126856759
+      },
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798129021165
+      }
+    ],
+    "17. Version 2: dependency check": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127832874
+      }
+    ],
+    "18. Version 2: core models and helpers": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798127887391
+      }
+    ],
+    "21. Version 2: source metadata": [
+      {
+        "executionId": "622e56ec-ce09-4cc6-86e7-669643e1ed56",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128136639
+      }
+    ],
+    "20. Version 2: overlay hosting and lock screen": [
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128715759
+      }
+    ],
+    "23. Version 2: card redesign": [
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798128819354
+      }
+    ],
+    "22. Version 2: stack, suppression and glass": [
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798129002879
+      }
+    ],
+    "24. Version 2: settings screens": [
+      {
+        "executionId": "0a2e2a54-fab3-4f30-887b-e27030819007",
+        "chatSessionId": "sess_4f093783-1ac1-4981-919b-bd4cffa388cb",
+        "timestamp": 1798129003306
+      }
     ]
   }
 }

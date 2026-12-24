@@ -15,6 +15,7 @@ import com.floatingisland.IslandNotificationListener
 import com.floatingisland.core.Appearance
 import com.floatingisland.core.AppearanceLimits
 import com.floatingisland.core.AnimationScale
+import com.floatingisland.core.CardType
 import com.floatingisland.core.Gesture
 import com.floatingisland.core.GestureDispatcher
 import com.floatingisland.core.HapticSettings
@@ -32,7 +33,10 @@ import com.floatingisland.core.forOrientation
 import com.floatingisland.core.reduce
 import com.floatingisland.overlay.cards.CallButton
 import com.floatingisland.overlay.cards.CardCallbacks
+import com.floatingisland.overlay.cards.ExpandedStackCard
 import com.floatingisland.overlay.cards.IslandCards
+import com.floatingisland.overlay.cards.SecondaryBubbleIcon
+import com.floatingisland.overlay.cards.expandedCardHeightDp
 import com.floatingisland.overlay.quick.QuickControls
 import com.floatingisland.overlay.quick.QuickControlsPanel
 import com.floatingisland.sources.MediaSessionSource
@@ -42,6 +46,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -96,6 +102,8 @@ class IslandController(
         onLayoutInputsChanged = { relayout() },
     )
 
+    private val appHost = AppOverlayHost(context)
+
     private val gestureActions = GestureActions(
         context = context,
         launchPackage = launchPackage,
@@ -116,12 +124,25 @@ class IslandController(
     private var settings: Settings = Settings()
     private var router = RouterState()
     private var machine = MachineState()
-    private var config = RouterConfig(settings.cards.order, settings.cards.enabled)
+    private var helperConnected = false
+    private var foregroundPackage: String? = null
+    private var config = buildConfig()
+    private var stackSignature: List<String> = emptyList()
+    private var measuredStackPx = 0
+    private var measuredSignature: List<String>? = null
+    private val _chargingVisible = MutableStateFlow(false)
+
+    /**
+     * True while a Charging card is on screen (Compact or Expanded). `ChargingSource` polls the
+     * charge current only while this is true (Requirements 31.2, 25.2).
+     */
+    val chargingVisible: StateFlow<Boolean> = _chargingVisible
     private var lastDisplayedKey: String? = null
     private var previousReasons: Set<HideReason> = emptySet()
     private var quickOpen = false
     private var focusRequested = false
     private var keyguardLocked = false
+    private var unlockToken = 0L
 
     private var baseRect: IntRect? = null
     private var baseKey: Pair<IntRect, com.floatingisland.core.IntSize>? = null
@@ -135,9 +156,21 @@ class IslandController(
     private data class UiModel(
         val state: IslandState = IslandState.Resting,
         val event: IslandEvent? = null,
+        /** Up to [STACK_LIMIT] visible events in priority order; first equals [event] (Requirement 34.1). */
+        val stack: List<IslandEvent> = emptyList(),
+        /** Visible events beyond the stack (Requirement 34.2). */
+        val hiddenCount: Int = 0,
+        /** stack[1] while Compact, drawn as the secondary bubble (Requirement 34.7). */
+        val secondary: IslandEvent? = null,
+        /** The bubble sits to the right of the pill when true, else to the left. */
+        val bubbleOnRight: Boolean = true,
         val appearance: Appearance = Appearance(),
         val haptics: HapticSettings = HapticSettings(),
         val keyguard: Boolean = false,
+        /** Keyguard is locked and the island is allowed on the lock screen: show the lock glyph. */
+        val locked: Boolean = false,
+        /** Changes on every unlock when `unlockAnimation` is on; 0 means none yet. */
+        val unlockToken: Long = 0L,
         val quickOpen: Boolean = false,
         val sizes: Map<IslandState, DpSize> = emptyMap(),
     )
@@ -190,9 +223,16 @@ class IslandController(
         detector.start()
         gestureActions.start()
 
+        s.launch {
+            com.floatingisland.IslandAccessibilityService.connected.collect { connected ->
+                val target = if (connected) AccessibilityOverlayHost.createOrNull() else null
+                overlay.switchHost(target ?: appHost)
+            }
+        }
+
         overlay.setContent {
             val m = ui
-            CompositionLocalProvider(LocalContentColor provides Color(m.appearance.content)) {
+            CompositionLocalProvider(LocalContentColor provides Color.White) {
                 IslandOverlay(
                     state = m.state,
                     appearance = m.appearance,
@@ -200,6 +240,15 @@ class IslandController(
                     onGesture = ::onGesture,
                     haptics = graph.haptics,
                     hapticSettings = m.haptics,
+                    locked = m.locked,
+                    unlockToken = m.unlockToken,
+                    stack = if (m.quickOpen) emptyList() else m.stack,
+                    hiddenCount = m.hiddenCount,
+                    secondary = m.secondary,
+                    bubbleOnRight = m.bubbleOnRight,
+                    onStackMeasured = ::onStackMeasured,
+                    stackCard = { e -> ExpandedStackCard(e, m.appearance, m.keyguard, callbacks) },
+                    bubbleContent = { e -> SecondaryBubbleIcon(e) },
                 ) { st ->
                     if (st == IslandState.Expanded && m.quickOpen) {
                         QuickControlsPanel(quickControls)
@@ -219,7 +268,28 @@ class IslandController(
                 updateUi()
             }
         }
+        s.launch {
+            detector.unlocks.collect { token ->
+                // Token 0 is reserved for "none", so bump a zero timestamp.
+                if (settings.unlockAnimation) {
+                    unlockToken = token.coerceAtLeast(1L)
+                    updateUi()
+                }
+            }
+        }
         s.launch { graph.settings.settings.collect { applySettings(it) } }
+        s.launch {
+            com.floatingisland.IslandAccessibilityService.connected.collect {
+                helperConnected = it
+                onSuppressionInputsChanged()
+            }
+        }
+        s.launch {
+            com.floatingisland.IslandAccessibilityService.foregroundPackage.collect {
+                foregroundPackage = it
+                onSuppressionInputsChanged()
+            }
+        }
     }
 
     /** Cancels all work and removes the window. Safe to call twice. */
@@ -232,6 +302,10 @@ class IslandController(
         shrinkJob = null
         hideReasons?.stop()
         hideReasons = null
+        _chargingVisible.value = false
+        stackSignature = emptyList()
+        measuredStackPx = 0
+        measuredSignature = null
         gestureActions.stop()
         if (focusRequested) overlay.setFocusable(false)
         focusRequested = false
@@ -246,7 +320,7 @@ class IslandController(
     private fun applySettings(raw: Settings) {
         if (scope == null) return
         settings = AppearanceLimits.coerce(raw)
-        config = RouterConfig(settings.cards.order, settings.cards.enabled)
+        config = buildConfig()
 
         // Requirement 3.7 also applies to events already queued when a card type is disabled.
         for (e in router.active.values.filter { it.type !in config.enabled }) {
@@ -264,6 +338,36 @@ class IslandController(
         relayout(force = true)
         afterRouter()
         rearmAutoCollapse()
+    }
+
+    /** Suppression applies only with the helper connected and `hideWhileAppOpen` on (Requirements 35.2 to 35.4). */
+    private fun buildConfig() = RouterConfig(
+        cardOrder = settings.cards.order,
+        enabled = settings.cards.enabled,
+        suppressedPackage = if (settings.hideWhileAppOpen && helperConnected) foregroundPackage else null,
+    )
+
+    private fun onSuppressionInputsChanged() {
+        if (scope == null) return
+        val next = buildConfig()
+        if (next == config) return
+        config = next
+        afterRouter()
+    }
+
+    /** Suppression applies only with the helper connected and `hideWhileAppOpen` on (Requirements 35.2 to 35.4). */
+    private fun buildConfig() = RouterConfig(
+        cardOrder = settings.cards.order,
+        enabled = settings.cards.enabled,
+        suppressedPackage = if (settings.hideWhileAppOpen && helperConnected) foregroundPackage else null,
+    )
+
+    private fun onSuppressionInputsChanged() {
+        if (scope == null) return
+        val next = buildConfig()
+        if (next == config) return
+        config = next
+        afterRouter()
     }
 
     /** Recomputes the base rectangle. Window bounds follow within one frame (Requirement 1.4). */
@@ -308,6 +412,25 @@ class IslandController(
             }
         }
         updateUi()
+        val sig = router.stack(config, STACK_LIMIT).map { it.key }
+        if (sig != stackSignature) {
+            stackSignature = sig
+            applyWindow(immediate = false)
+        }
+    }
+
+    /**
+     * Compose reports the measured height in px of the Expanded stack (cards and gaps). It
+     * replaces the fixed height table for the current stack and is capped at 60% of the screen.
+     */
+    fun onStackMeasured(px: Int) {
+        if (scope == null || px <= 0) return
+        val sig = router.stack(config, STACK_LIMIT).map { it.key }
+        if (px == measuredStackPx && sig == measuredSignature) return
+        measuredStackPx = px
+        measuredSignature = sig
+        updateUi()
+        applyWindow(immediate = false)
     }
 
     /** One `delay` until the earliest expiry, re-armed after every router change (design). */
@@ -458,12 +581,22 @@ class IslandController(
 
     private fun updateUi() {
         if (scope == null) return
+        val stack = router.stack(config, STACK_LIMIT)
+        val effective = machine.effective
+        _chargingVisible.value = (effective == IslandState.Compact || effective == IslandState.Expanded) &&
+            stack.any { it.type == CardType.Charging }
         ui = UiModel(
-            state = machine.effective,
+            state = effective,
             event = router.displayed(config),
+            stack = stack,
+            hiddenCount = router.hiddenCount(config, STACK_LIMIT),
+            secondary = if (effective == IslandState.Compact) stack.getOrNull(1) else null,
+            bubbleOnRight = bubbleOnRight(),
             appearance = settings.appearance,
             haptics = settings.haptics,
             keyguard = keyguardLocked,
+            locked = keyguardLocked && settings.showOnLockScreen,
+            unlockToken = unlockToken,
             quickOpen = quickOpen,
             sizes = IslandState.entries.associateWith { st ->
                 val r = rectFor(st, quickOpen)
@@ -482,16 +615,44 @@ class IslandController(
         val screen = overlay.screenSize()
         val margin = (SCREEN_MARGIN_DP * density).toInt()
         val maxW = (screen.width - 2 * margin).coerceAtLeast(1)
-        val (wDp, hDp) = when (state) {
-            IslandState.Compact -> COMPACT_WIDTH_DP to COMPACT_HEIGHT_DP
-            else -> EXPANDED_WIDTH_DP to (if (quick) QUICK_HEIGHT_DP else EXPANDED_HEIGHT_DP)
+        val stack = router.stack(config, STACK_LIMIT)
+        val wDp: Int
+        val hPx: Int
+        when {
+            state == IslandState.Compact -> {
+                // Pill, a 6 dp gap and the bubble. The window stays symmetric about the pill, which is
+                // centred in it, so the bubble side (see bubbleOnRight) has room.
+                val bubble = if (stack.size >= 2) 2 * (BUBBLE_GAP_DP + BUBBLE_SIZE_DP) else 0
+                wDp = COMPACT_WIDTH_DP + bubble
+                hPx = (COMPACT_HEIGHT_DP * density).toInt()
+            }
+            quick || stack.isEmpty() -> {
+                wDp = minOf(EXPANDED_WIDTH_DP, STACK_MAX_WIDTH_DP)
+                hPx = ((if (quick) QUICK_HEIGHT_DP else EXPANDED_HEIGHT_DP) * density).toInt()
+            }
+            else -> {
+                wDp = minOf(EXPANDED_WIDTH_DP, STACK_MAX_WIDTH_DP)
+                val table = ((stack.sumOf { expandedHeightDp(it.type) } + (stack.size - 1) * STACK_GAP_DP) * density).toInt()
+                val measured = if (measuredSignature == stack.map { it.key }) measuredStackPx else 0
+                hPx = (if (measured > 0) measured else table).coerceAtMost((screen.height * STACK_MAX_FRACTION).toInt())
+            }
         }
         val w = maxOf(base.width, (wDp * density).toInt()).coerceAtMost(maxOf(maxW, base.width))
-        val h = maxOf(base.height, (hDp * density).toInt()).coerceAtMost(screen.height.coerceAtLeast(1))
+        val h = maxOf(base.height, hPx).coerceAtMost(screen.height.coerceAtLeast(1))
         val cx = (base.left + base.right) / 2
         val left = (cx - w / 2).coerceIn(0, (screen.width - w).coerceAtLeast(0))
         val top = base.top.coerceIn(0, (screen.height - h).coerceAtLeast(0))
         return IntRect(left, top, left + w, top + h)
+    }
+
+    private fun expandedHeightDp(type: CardType): Int = expandedCardHeightDp(type)
+
+    /** The bubble goes on the side of the pill with more room (Requirement 34.7). */
+    private fun bubbleOnRight(): Boolean {
+        val base = baseRect ?: return true
+        val screen = overlay.screenSize()
+        val cx = (base.left + base.right) / 2
+        return screen.width - cx >= cx
     }
 
     /**
@@ -534,6 +695,12 @@ class IslandController(
         const val EXPANDED_WIDTH_DP = 360
         const val EXPANDED_HEIGHT_DP = 180
         const val QUICK_HEIGHT_DP = 260
+        const val STACK_LIMIT = 3
+        const val STACK_GAP_DP = 8
+        const val STACK_MAX_WIDTH_DP = 420
+        const val STACK_MAX_FRACTION = 0.6f
+        const val BUBBLE_GAP_DP = 6
+        const val BUBBLE_SIZE_DP = 40
         const val SCREEN_MARGIN_DP = 12
 
         /** Covers the longest spring settle time at speed 1x. */

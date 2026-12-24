@@ -13,6 +13,7 @@ import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.floatingisland.IslandAccessibilityService
 import com.floatingisland.core.DisplayOrientation
 import com.floatingisland.core.IntRect
 import com.floatingisland.core.IntSize
@@ -21,6 +22,32 @@ import com.floatingisland.core.LayoutSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+/** Where the overlay window is added: a window manager and the window type that goes with it. */
+interface OverlayHost {
+    val windowManager: WindowManager
+    val windowType: Int
+}
+
+/** Default host: the service context and `TYPE_APPLICATION_OVERLAY`. */
+class AppOverlayHost(context: Context) : OverlayHost {
+    override val windowManager: WindowManager =
+        context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    override val windowType: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+}
+
+/** The connected Accessibility_Helper's window manager with `TYPE_ACCESSIBILITY_OVERLAY` (above the keyguard). */
+class AccessibilityOverlayHost private constructor(
+    override val windowManager: WindowManager,
+) : OverlayHost {
+    override val windowType: Int = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+
+    companion object {
+        /** Null when the helper is not connected. */
+        fun createOrNull(): AccessibilityOverlayHost? =
+            IslandAccessibilityService.windowManagerOrNull()?.let(::AccessibilityOverlayHost)
+    }
+}
 
 /**
  * Owns the overlay window: adds, updates and removes a `ComposeView` hosted in a
@@ -43,8 +70,8 @@ class OverlayController(
     private val onOutsideTouch: () -> Unit,
     private val onLayoutInputsChanged: () -> Unit = {},
 ) {
-    private val windowManager: WindowManager =
-        context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private var host: OverlayHost = AppOverlayHost(context)
+    private val windowManager: WindowManager get() = host.windowManager
 
     private var lifecycleOwner: OverlayLifecycleOwner? = null
     private var root: OverlayRoot? = null
@@ -209,6 +236,42 @@ class OverlayController(
         lifecycleOwner = null
     }
 
+    /**
+     * Moves the window to [newHost], reusing the `ComposeView` and the lifecycle owner. If adding
+     * to the new host fails, the window goes back to the old host and [host] stays unchanged.
+     * Returns true when the host changed.
+     */
+    fun switchHost(newHost: OverlayHost): Boolean {
+        val old = host
+        if (newHost === old) return false
+        val view = root
+        val lp = params
+        if (view == null || lp == null) {
+            host = newHost
+            return true
+        }
+        try {
+            old.windowManager.removeViewImmediate(view)
+        } catch (_: IllegalArgumentException) {
+            // Already gone; fall through and add to the new host.
+        }
+        val oldType = lp.type
+        lp.type = newHost.windowType
+        try {
+            newHost.windowManager.addView(view, lp)
+            host = newHost
+            return true
+        } catch (_: RuntimeException) {
+            lp.type = oldType
+        }
+        try {
+            old.windowManager.addView(view, lp)
+        } catch (_: RuntimeException) {
+            handlePermissionLost()
+        }
+        return false
+    }
+
     /** Alias for [hide] for the service shutdown path. */
     fun release() = hide()
 
@@ -239,7 +302,7 @@ class OverlayController(
         return WindowManager.LayoutParams(
             bounds.width,
             bounds.height,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            host.windowType,
             flags,
             PixelFormat.TRANSLUCENT,
         ).apply {

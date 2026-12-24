@@ -1,7 +1,12 @@
 package com.floatingisland
 
 import android.accessibilityservice.AccessibilityService
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import com.floatingisland.core.ForegroundFilter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,8 +27,26 @@ class IslandAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        _foregroundPackage.value = pkg
+        if (!ForegroundFilter.accept(pkg, packageName, enabledInputMethodPackages())) return
+        // Debounce so toasts and the shade do not flicker the stack (Requirement 35.7).
+        handler.removeCallbacks(publish)
+        pending = pkg
+        handler.postDelayed(publish, FOREGROUND_DEBOUNCE_MS)
     }
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var pending: String? = null
+    private val publish = Runnable { pending?.let { _foregroundPackage.value = it } }
+
+    private fun enabledInputMethodPackages(): Set<String> {
+        val flat = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_INPUT_METHODS)
+            ?: return emptySet()
+        return flat.split(':').map { it.substringBefore('/') }.filter { it.isNotEmpty() }.toSet()
+    }
+
+    /** The service's window manager, used for `TYPE_ACCESSIBILITY_OVERLAY` windows. */
+    fun windowManagerOrNull(): WindowManager? =
+        getSystemService(WINDOW_SERVICE) as? WindowManager
 
     override fun onInterrupt() = Unit
 
@@ -38,6 +61,8 @@ class IslandAccessibilityService : AccessibilityService() {
     }
 
     private fun clear() {
+        handler.removeCallbacks(publish)
+        pending = null
         if (instance === this) instance = null
         _connected.value = false
         _foregroundPackage.value = null
@@ -60,6 +85,11 @@ class IslandAccessibilityService : AccessibilityService() {
         val foregroundPackage: StateFlow<String?> = _foregroundPackage.asStateFlow()
 
         fun isEnabled(): Boolean = instance != null
+
+        private const val FOREGROUND_DEBOUNCE_MS = 250L
+
+        /** Window manager of the connected service, or null when the helper is off. */
+        fun windowManagerOrNull(): WindowManager? = instance?.windowManagerOrNull()
 
         /** Returns false when the service is not enabled or the system rejected the action. */
         fun screenshot(): Boolean = instance?.takeScreenshot() ?: false

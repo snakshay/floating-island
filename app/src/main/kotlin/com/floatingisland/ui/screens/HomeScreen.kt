@@ -1,4 +1,4 @@
-﻿package com.floatingisland.ui.screens
+package com.floatingisland.ui.screens
 
 import android.Manifest
 import android.content.Context
