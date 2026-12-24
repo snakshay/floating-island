@@ -38,12 +38,13 @@ Use `gradlew.bat` on Windows and `./gradlew` on macOS and Linux.
 | `gradlew checkDependencies` | Fail if a banned dependency (analytics, ads, crash reporting, Lottie, material-icons) is present |
 | `gradlew checkApkSize` | Fail if the Release_APK is larger than 6 MB |
 
-The release build is unsigned unless you provide your own signing configuration. Do not commit keystores.
+The release build is signed with the debug key until you configure your own signing key, so it installs for testing but is not ready to publish. Do not commit keystores.
 
 ## Repository layout
 
 - `core/` pure Kotlin module: models, state machine, event router, notification classifier, settings codec. Unit tested on the JVM.
 - `app/` Android app: overlay, services, Compose settings UI.
+- `docs/testing-on-phone.md` first-time guide to building, installing and testing on a phone.
 - `docs/device-test-checklist.md` manual tests to run on real devices.
 - `docs/design-decisions.md` clean-room and design decision log.
 - `docs/privacy-policy.md` privacy policy text. The same text is bundled in the app and shown on the About screen.
