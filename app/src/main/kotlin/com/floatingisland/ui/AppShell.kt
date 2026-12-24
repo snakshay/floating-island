@@ -62,7 +62,7 @@ private val ScreenSaver = Saver<Screen, String>(save = { it.route }, restore = {
 @Composable
 fun AppShell(graph: AppGraph) {
     // Null while the first DataStore read is pending.
-    val loaded by graph.settings.settings.collectAsStateWithLifecycle<Settings?, Settings?>(initialValue = null)
+    val loaded by graph.settings.settings.collectAsStateWithLifecycle<Settings?>(initialValue = null)
     val settings = loaded
     val scope = rememberCoroutineScope()
 
