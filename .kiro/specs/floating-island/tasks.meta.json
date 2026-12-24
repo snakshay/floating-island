@@ -1,0 +1,801 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create root Gradle files and the version catalog": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095695792
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095708988
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095729034
+      }
+    ],
+    "1.2 Add the Gradle wrapper": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095696070
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095732216
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095995450
+      }
+    ],
+    "1.3 Create the module build files": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095698433
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095735158
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095996250
+      }
+    ],
+    "1.4 Add the licence and repository files": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095698567
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095736474
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095996703
+      }
+    ],
+    "2.1 Define the event and card model": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095698686
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096000483
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096020862
+      }
+    ],
+    "2.2 Define settings and the settings codec": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095698834
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096025146
+      },
+      {
+        "executionId": "91418d03-463e-4e58-b1bf-83cedfacdc22",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096132128
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096203308
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096220468
+      }
+    ],
+    "2.4 Implement `AppearanceLimits` and `AnimationScale`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699086
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096226857
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096320559
+      }
+    ],
+    "3.1 Implement `IslandLayout.compute` and `LayoutSettings.forOrientation`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699192
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096230356
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096320284
+      }
+    ],
+    "4.1 Implement `IslandState`, `HideReason`, `MachineState`, `MachineInput` and `reduce`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699291
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096027264
+      },
+      {
+        "executionId": "91418d03-463e-4e58-b1bf-83cedfacdc22",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096134282
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096195659
+      }
+    ],
+    "5.1 Implement `RouterState`, `RouterAction`, `RouterConfig`, `priorityOf` and `reduce`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699389
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096030248
+      },
+      {
+        "executionId": "91418d03-463e-4e58-b1bf-83cedfacdc22",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096128180
+      }
+    ],
+    "6.1 Implement `NotificationInfo`, `NotificationClassifier` and `NotificationActions`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699493
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096032819
+      },
+      {
+        "executionId": "91418d03-463e-4e58-b1bf-83cedfacdc22",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096136403
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096206877
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096220896
+      }
+    ],
+    "6.4 Implement `DurationFormat`, `ProgressMath` and `MediaPosition`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699588
+      },
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096034932
+      },
+      {
+        "executionId": "91418d03-463e-4e58-b1bf-83cedfacdc22",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096138779
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096196578
+      }
+    ],
+    "6.8 Implement `RingerCycle`, `GestureDispatcher`, `ListReorder` and `LockScreenRedaction`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699686
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096233791
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096318892
+      }
+    ],
+    "7. Checkpoint: core module builds and tests pass": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699796
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096329086
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097725281
+      }
+    ],
+    "8.1 Write the manifest and static resources": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699918
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097735847
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097920123
+      }
+    ],
+    "8.2 Add vector icons and the adaptive launcher icon": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095699999
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097740382
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097921114
+      }
+    ],
+    "8.3 Implement `IslandApp`, `AppGraph`, `IslandHub` and `SettingsRepository`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700091
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097744618
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097922616
+      }
+    ],
+    "9.1 Implement `OverlayLifecycleOwner` and `OverlayController` window handling": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700195
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097930104
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098014731
+      }
+    ],
+    "9.2 Implement `IslandOverlay` capsule, animation presets and gesture detection": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700314
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098094180
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098163581
+      }
+    ],
+    "9.3 Implement the Card renderers": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700416
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098174805
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098472107
+      }
+    ],
+    "9.4 Detect hide reasons": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700522
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098179773
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098471094
+      }
+    ],
+    "9.5 Wire the controller loop": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700629
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098486768
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098679323
+      }
+    ],
+    "10.1 Implement `IslandService`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700728
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098688142
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098752097
+      }
+    ],
+    "10.2 Implement `BootReceiver`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700823
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098757529
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098772150
+      }
+    ],
+    "10.3 Implement `Haptics`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095700919
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097933099
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098015736
+      }
+    ],
+    "11.1 Implement `IslandNotificationListener`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701055
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097938564
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098016734
+      }
+    ],
+    "11.2 Implement notification actions, reply, dismiss and content intent": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701164
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098099283
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098165288
+      }
+    ],
+    "11.3 Implement `MediaSessionSource`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701260
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098103180
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098162708
+      }
+    ],
+    "11.4 Implement `ChargingSource`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701365
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097942059
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098017733
+      }
+    ],
+    "11.5 Implement `RecordingSource`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701483
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097945278
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098018239
+      }
+    ],
+    "11.6 Implement `SystemEventSource`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701647
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098026373
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098086132
+      }
+    ],
+    "12.1 Implement `QuickControls` and its panel": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701755
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098183902
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098472853
+      }
+    ],
+    "12.2 Implement `GestureActions` and `IslandAccessibilityService`": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701860
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098108211
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098164609
+      }
+    ],
+    "13. Checkpoint: app code compiles on the build machine": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095701957
+      }
+    ],
+    "14.1 Implement the navigation shell and theme": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095702062
+      }
+    ],
+    "14.2 Implement onboarding and the permission helper": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095702194
+      }
+    ],
+    "14.3 Implement the Home screen": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095702324
+      }
+    ],
+    "14.4 Implement the Appearance screen": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095702660
+      }
+    ],
+    "14.5 Implement the Notifications screen": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095702756
+      }
+    ],
+    "14.6 Implement the Integrations screen": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095702859
+      }
+    ],
+    "14.7 Implement the Gestures screen": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095702957
+      }
+    ],
+    "14.8 Implement the About screen": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095703240
+      }
+    ],
+    "15.1 Add Gradle verification tasks": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095703345
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097748391
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097919121
+      }
+    ],
+    "15.2 Add the GitHub Actions workflow": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095703442
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098029680
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098086642
+      }
+    ],
+    "15.3 Write the documentation": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095703560
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097751614
+      },
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097922117
+      }
+    ],
+    "17. Final checkpoint: release build and device tests": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095703669
+      }
+    ],
+    "1. Scaffold the Gradle project": [
+      {
+        "executionId": "e73f0895-9390-4605-af2e-2743cc526cdd",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798095997050
+      }
+    ],
+    "5. Event router": [
+      {
+        "executionId": "91418d03-463e-4e58-b1bf-83cedfacdc22",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096128525
+      }
+    ],
+    "4. Island state machine": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096195867
+      }
+    ],
+    "6. Pure helper functions": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096318990
+      }
+    ],
+    "3. Island layout calculation": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096320404
+      }
+    ],
+    "2. Core models, settings and limits": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798096320659
+      }
+    ],
+    "8. App foundation": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798097922720
+      }
+    ],
+    "15. Build checks, CI and documentation": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098086740
+      }
+    ],
+    "11. Event sources": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098165442
+      }
+    ],
+    "12. Quick controls and gesture actions": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098473007
+      }
+    ],
+    "9. Overlay window and rendering": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098679559
+      }
+    ],
+    "10. Foreground service, boot and haptics": [
+      {
+        "executionId": "37f532d1-7e48-4e34-96bc-4a84b62391d3",
+        "chatSessionId": "sess_120fb373-aee8-41fa-aee3-d4cbb7de6e30",
+        "timestamp": 1798098772324
+      }
+    ]
+  }
+}

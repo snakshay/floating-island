@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quick controls -->
+    <string name="quick_volume">Media volume</string>
+    <string name="quick_brightness">Brightness</string>
+    <string name="quick_brightness_needs_access">Allow changing system settings to use brightness</string>
+    <string name="quick_open_settings">Open settings</string>
+    <string name="quick_ringer_normal">Sound</string>
+    <string name="quick_ringer_vibrate">Vibrate</string>
+    <string name="quick_ringer_silent">Silent</string>
+    <string name="quick_dnd_hint">Grant Do Not Disturb access to use silent mode</string>
+    <string name="quick_grant_access">Grant access</string>
+    <string name="quick_torch">Torch</string>
+</resources>

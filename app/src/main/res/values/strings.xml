@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Floating Island</string>
+
+    <!-- Foreground service -->
+    <string name="fgs_special_use_reason">Draws the floating island overlay around the camera cutout</string>
+
+    <!-- Notification channels -->
+    <string name="channel_service_name">Island running</string>
+    <string name="channel_service_description">Shown while the floating island is active. You can hide it from system settings.</string>
+    <string name="service_notification_title">Floating Island is running</string>
+    <string name="service_notification_text">Tap to open settings</string>
+
+    <!-- Accessibility helper (optional, disabled by default) -->
+    <string name="accessibility_service_label">Floating Island helper</string>
+    <string name="accessibility_service_description">Optional. Lets Floating Island take screenshots from a gesture and hide the island in apps you exclude. It does not read screen content and sends no data anywhere.</string>
+</resources>

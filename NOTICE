@@ -1,0 +1,24 @@
+Floating Island for Android
+Copyright 2025 The Floating Island Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software developed by third parties. Each dependency
+below is used under the licence shown. This list is a stub; update it whenever
+gradle/libs.versions.toml changes.
+
+Dependency                                        Licence
+-------------------------------------------------------------------------
+androidx.core                                     Apache-2.0
+androidx.activity:activity-compose                Apache-2.0
+androidx.lifecycle:lifecycle-runtime-compose      Apache-2.0
+androidx.compose.ui                               Apache-2.0
+androidx.compose.foundation                       Apache-2.0
+androidx.compose.material3                        Apache-2.0
+androidx.compose.animation                        Apache-2.0
+androidx.datastore:datastore-preferences          Apache-2.0
+org.jetbrains.kotlinx:kotlinx-coroutines-android  Apache-2.0
+Kotlin standard library                           Apache-2.0
+
+Test-only dependencies are not shipped in the APK and are omitted here.
+Material Symbols vector icons: Apache-2.0 (Google).
