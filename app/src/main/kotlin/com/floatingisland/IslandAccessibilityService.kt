@@ -25,6 +25,15 @@ class IslandAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // Any exception here kills the process and Android marks the service as malfunctioning.
+        try {
+            handleEvent(event)
+        } catch (e: RuntimeException) {
+            android.util.Log.w("FloatingIsland", "Accessibility event failed", e)
+        }
+    }
+
+    private fun handleEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
         if (!ForegroundFilter.accept(pkg, packageName, enabledInputMethodPackages())) return
@@ -85,6 +94,9 @@ class IslandAccessibilityService : AccessibilityService() {
         val foregroundPackage: StateFlow<String?> = _foregroundPackage.asStateFlow()
 
         fun isEnabled(): Boolean = instance != null
+
+        /** The connected service, used as the context for accessibility overlay windows. */
+        fun instanceOrNull(): IslandAccessibilityService? = instance
 
         private const val FOREGROUND_DEBOUNCE_MS = 250L
 

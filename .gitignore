@@ -32,3 +32,4 @@ keystore.properties
 # Logs
 *.log
 hs_err_pid*
+expressive-island-main/

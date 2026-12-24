@@ -67,7 +67,7 @@ data class Settings(
     val gestures: GestureMap = GestureMap.Default,
     val haptics: HapticSettings = HapticSettings(),
     val system: Set<SystemKind> = SystemKind.entries.toSet(),
-    val showOnLockScreen: Boolean = false,
+    val showOnLockScreen: Boolean = true,
     val unlockAnimation: Boolean = true,
     val hideWhileAppOpen: Boolean = true,
     val excludedApps: Set<String> = emptySet(),

@@ -25,29 +25,42 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Where the overlay window is added: a window manager and the window type that goes with it. */
 interface OverlayHost {
+    /** Context the window's views are created with. It must own [windowManager]. */
+    val context: Context
     val windowManager: WindowManager
     val windowType: Int
 }
 
 /** Default host: the service context and `TYPE_APPLICATION_OVERLAY`. */
-class AppOverlayHost(context: Context) : OverlayHost {
+class AppOverlayHost(override val context: Context) : OverlayHost {
     override val windowManager: WindowManager =
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     override val windowType: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 }
 
-/** The connected Accessibility_Helper's window manager with `TYPE_ACCESSIBILITY_OVERLAY` (above the keyguard). */
+/**
+ * The connected Accessibility_Helper with `TYPE_ACCESSIBILITY_OVERLAY`. That layer sits above the
+ * status bar icons and the keyguard. Views are created with the service's own context, as the
+ * window token belongs to it.
+ */
 class AccessibilityOverlayHost private constructor(
+    override val context: Context,
     override val windowManager: WindowManager,
 ) : OverlayHost {
     override val windowType: Int = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
 
     companion object {
         /** Null when the helper is not connected. */
-        fun createOrNull(): AccessibilityOverlayHost? =
-            IslandAccessibilityService.windowManagerOrNull()?.let(::AccessibilityOverlayHost)
+        fun createOrNull(): AccessibilityOverlayHost? {
+            val service = IslandAccessibilityService.instanceOrNull() ?: return null
+            val wm = service.windowManagerOrNull() ?: return null
+            return AccessibilityOverlayHost(service, wm)
+        }
     }
 }
+
+/** Which window layer the island currently uses. Read by the Home screen status card. */
+enum class OverlayLayer { None, App, Accessibility }
 
 /**
  * Owns the overlay window: adds, updates and removes a `ComposeView` hosted in a
@@ -154,11 +167,12 @@ class OverlayController(
             return
         }
         val owner = OverlayLifecycleOwner()
-        val view = ComposeView(context).apply {
+        val viewContext = host.context
+        val view = ComposeView(viewContext).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent(content)
         }
-        val container = OverlayRoot(context) { onOutsideTouch() }.apply {
+        val container = OverlayRoot(viewContext) { onOutsideTouch() }.apply {
             // Insets must reach the controller on API 29, where the cutout is only known here.
             setOnApplyWindowInsetsListener { v, insets ->
                 _statusBarVisible.value = isStatusBarVisible(insets)
@@ -175,12 +189,10 @@ class OverlayController(
         val lp = buildLayoutParams(bounds)
         try {
             windowManager.addView(container, lp)
-        } catch (e: WindowManager.BadTokenException) {
+        } catch (e: RuntimeException) {
+            // BadTokenException, SecurityException, or an OEM-specific rejection.
             owner.destroy()
-            handlePermissionLost()
-            return
-        } catch (e: SecurityException) {
-            owner.destroy()
+            if (host is AccessibilityOverlayHost) return // switchHost falls back to the app layer.
             handlePermissionLost()
             return
         }
@@ -189,6 +201,7 @@ class OverlayController(
         root = container
         composeView = view
         params = lp
+        _layer.value = if (host is AccessibilityOverlayHost) OverlayLayer.Accessibility else OverlayLayer.App
     }
 
     /** Moves and resizes the window. No-op when it is not shown or the bounds are unchanged. */
@@ -234,6 +247,7 @@ class OverlayController(
         }
         lifecycleOwner?.destroy()
         lifecycleOwner = null
+        _layer.value = OverlayLayer.None
     }
 
     /**
@@ -244,32 +258,44 @@ class OverlayController(
     fun switchHost(newHost: OverlayHost): Boolean {
         val old = host
         if (newHost === old) return false
-        val view = root
         val lp = params
-        if (view == null || lp == null) {
+        if (root == null || lp == null) {
             host = newHost
             return true
         }
-        try {
-            old.windowManager.removeViewImmediate(view)
-        } catch (_: IllegalArgumentException) {
-            // Already gone; fall through and add to the new host.
-        }
-        val oldType = lp.type
-        lp.type = newHost.windowType
-        try {
-            newHost.windowManager.addView(view, lp)
-            host = newHost
+        // Rebuild the window so its views use the new host's context and window token.
+        // Moving the same view between window managers fails on some devices.
+        val bounds = IntRect(lp.x, lp.y, lp.x + lp.width, lp.y + lp.height)
+        val wasFocusable = focusable
+        removeWindowQuietly()
+        host = newHost
+        if (tryAdd(bounds)) {
+            if (wasFocusable) setFocusable(true)
             return true
-        } catch (_: RuntimeException) {
-            lp.type = oldType
         }
-        try {
-            old.windowManager.addView(view, lp)
-        } catch (_: RuntimeException) {
-            handlePermissionLost()
-        }
+        host = old
+        if (!tryAdd(bounds)) handlePermissionLost()
         return false
+    }
+
+    /** Adds the window at [bounds] on the current host. False when the system rejects it. */
+    private fun tryAdd(bounds: IntRect): Boolean {
+        show(bounds)
+        return root != null
+    }
+
+    private fun removeWindowQuietly() {
+        val view = root ?: return
+        try {
+            windowManager.removeViewImmediate(view)
+        } catch (_: RuntimeException) {
+            // Already gone, for example when the accessibility service was killed.
+        }
+        lifecycleOwner?.destroy()
+        lifecycleOwner = null
+        root = null
+        composeView = null
+        params = null
     }
 
     /** Alias for [hide] for the service shutdown path. */
@@ -323,6 +349,13 @@ class OverlayController(
             // Stable inset stays set when the bar is hidden; the system inset drops to 0.
             insets.stableInsetTop == 0 || insets.systemWindowInsetTop > 0
         }
+
+    companion object {
+        private val _layer = MutableStateFlow(OverlayLayer.None)
+
+        /** The layer of the shown window, or None when no window is shown. */
+        val layer: StateFlow<OverlayLayer> = _layer.asStateFlow()
+    }
 
     /** Root view that reports `ACTION_OUTSIDE` touches (Requirements 2.4, 25.4). */
     private class OverlayRoot(

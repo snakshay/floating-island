@@ -54,9 +54,16 @@ object NotificationClassifier {
         filters: NotificationFilters,
         allowList: Set<String>,
     ): Decision {
-        if (info.packageName !in allowList) return Decision.Ignore
-        if (filters.filterSilent && info.isSilent) return Decision.Ignore
-        if (filters.filterLowPriority && info.importance < NotificationInfo.IMPORTANCE_DEFAULT) return Decision.Ignore
+        // Ongoing navigation (Maps and similar) is a live status, not a message, so it does not
+        // need the app to be in the Allow_List. Everything else still does (Requirement 4.2).
+        val ongoingNavigation = info.isNavigation && info.isOngoing && !info.isCall
+        if (!ongoingNavigation && info.packageName !in allowList) return Decision.Ignore
+        // Maps posts turn-by-turn on a quiet channel, so the silent and low-priority filters
+        // would otherwise drop it.
+        if (!ongoingNavigation && filters.filterSilent && info.isSilent) return Decision.Ignore
+        if (!ongoingNavigation && filters.filterLowPriority && info.importance < NotificationInfo.IMPORTANCE_DEFAULT) {
+            return Decision.Ignore
+        }
         if (info.isMediaStyle) return Decision.Ignore
         return when {
             info.isCall -> Decision.Call

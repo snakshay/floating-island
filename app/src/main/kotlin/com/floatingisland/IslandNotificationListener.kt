@@ -117,9 +117,15 @@ class IslandNotificationListener : NotificationListenerService() {
                 return
             }
             val extras = n.extras
-            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-            val text = (extras.getCharSequence(Notification.EXTRA_TEXT)
+            var title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+            var text = (extras.getCharSequence(Notification.EXTRA_TEXT)
                 ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty()
+            if (n.category == Notification.CATEGORY_NAVIGATION && title.isBlank() && text.isBlank()) {
+                // Navigation apps often draw a custom view and leave the standard extras empty.
+                title = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
+                    ?: n.tickerText?.toString()
+                    ?: appLabel(sbn.packageName)
+            }
             if (title.isBlank() && text.isBlank()) {
                 dropIfTracked(sbn.key)
                 return
@@ -326,6 +332,12 @@ class IslandNotificationListener : NotificationListenerService() {
             }
         }
         return event?.copy(sourcePackage = sbn.packageName)
+    }
+
+    private fun appLabel(pkg: String): String = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    } catch (_: Exception) {
+        pkg
     }
 
     /** Requirement 33.5: accent from a 24 x 24 render of the app icon, or null on failure. */

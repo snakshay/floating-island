@@ -225,8 +225,16 @@ class IslandController(
 
         s.launch {
             com.floatingisland.IslandAccessibilityService.connected.collect { connected ->
-                val target = if (connected) AccessibilityOverlayHost.createOrNull() else null
-                overlay.switchHost(target ?: appHost)
+                // A crash here would kill the process, and Android then reports the
+                // accessibility service as malfunctioning. Fall back to the app layer instead.
+                try {
+                    val target = if (connected) AccessibilityOverlayHost.createOrNull() else null
+                    overlay.switchHost(target ?: appHost)
+                } catch (e: RuntimeException) {
+                    android.util.Log.w("FloatingIsland", "Overlay host switch failed", e)
+                    runCatching { overlay.switchHost(appHost) }
+                }
+                relayout(force = true)
             }
         }
 
