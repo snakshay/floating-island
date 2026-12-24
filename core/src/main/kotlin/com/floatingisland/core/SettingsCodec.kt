@@ -41,6 +41,7 @@ object SettingsCodec {
         m["system"] = joinStrings(s.system.map { it.name })
         m["hideOnLockScreen"] = s.hideOnLockScreen
         m["excludedApps"] = joinStrings(s.excludedApps)
+        m["launchPackage"] = s.launchPackage ?: ""
         return m
     }
 
@@ -95,6 +96,7 @@ object SettingsCodec {
             system = m.enumList<SystemKind>("system")?.toSet() ?: d.system,
             hideOnLockScreen = m.bool("hideOnLockScreen", d.hideOnLockScreen),
             excludedApps = m.strings("excludedApps")?.toSet() ?: d.excludedApps,
+            launchPackage = (m["launchPackage"] as? String)?.takeIf { it.isNotEmpty() },
         )
     }
 

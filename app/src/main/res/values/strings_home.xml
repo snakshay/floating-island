@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen (task 14.3) -->
+    <string name="home_master_title">Floating Island</string>
+    <string name="home_master_on">Running</string>
+    <string name="home_master_off">Stopped</string>
+    <string name="home_master_needs_overlay">Allow drawing over other apps to turn the island on.</string>
+    <string name="home_grant_overlay">Grant overlay permission</string>
+
+    <string name="home_preview_title">Preview</string>
+    <string name="home_preview_hint">Tap the island to switch between compact and expanded.</string>
+    <string name="home_preview_description">Live preview of the island with your appearance settings</string>
+
+    <string name="home_permissions_title">Permissions</string>
+    <string name="home_perm_overlay">Draw over other apps</string>
+    <string name="home_perm_listener">Notification access</string>
+    <string name="home_perm_post">Post notifications</string>
+    <string name="home_perm_battery">Battery optimization exemption</string>
+    <string name="home_perm_granted">Granted</string>
+    <string name="home_perm_not_granted">Not granted</string>
+    <string name="home_perm_required">Required</string>
+    <string name="home_perm_optional">Optional</string>
+    <string name="home_perm_grant">Grant</string>
+
+    <string name="home_battery_title">Battery optimization</string>
+    <string name="home_battery_body">Android may stop the island in the background to save power. Exempting the app keeps it running.</string>
+    <string name="home_battery_button">Allow background running</string>
+    <string name="home_battery_done">The app is exempt from battery optimization.</string>
+
+    <string name="home_maker_title">Keep it running on your phone</string>
+    <string name="home_maker_samsung">Open Settings, Apps, Floating Island, Battery, and choose Unrestricted. Also remove the app from Settings, Battery, Background usage limits, Sleeping apps and Deep sleeping apps.</string>
+    <string name="home_maker_xiaomi">Open Settings, Apps, Manage apps, Floating Island, and turn on Autostart. Then open Battery saver and choose No restrictions. In Recent apps, lock the app with the lock icon.</string>
+    <string name="home_maker_oneplus">Open Settings, Apps, App management, Floating Island, Battery usage, and allow background activity and auto launch. In Recent apps, lock the app.</string>
+    <string name="home_maker_huawei">Open Settings, Battery, App launch, Floating Island, and turn off Manage automatically. Turn on Auto-launch, Secondary launch and Run in background.</string>
+    <string name="home_maker_generic">Open Settings, Apps, Floating Island, Battery, and allow unrestricted background usage. If your phone has an autostart or app lock option, turn it on for this app.</string>
+    <string name="home_maker_open_settings">Open app settings</string>
+
+    <string name="home_about_link">About Floating Island</string>
+</resources>

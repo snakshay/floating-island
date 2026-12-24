@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="int_cards_title">Cards</string>
+    <string name="int_cards_hint">Turn cards on or off. Press and hold the handle to drag a card, or use the arrows. Cards higher in the list take priority.</string>
+    <string name="int_drag_handle">Reorder %1$s. Press and hold, then drag.</string>
+    <string name="int_move_up">Move %1$s up</string>
+    <string name="int_move_down">Move %1$s down</string>
+    <string name="int_preview">Preview %1$s</string>
+    <string name="int_preview_label">Preview</string>
+    <string name="int_enable_card">Enable %1$s</string>
+
+    <string name="int_card_call">Call</string>
+    <string name="int_card_navigation">Navigation</string>
+    <string name="int_card_media">Media</string>
+    <string name="int_card_timer">Timer</string>
+    <string name="int_card_recording">Recording</string>
+    <string name="int_card_transfer">Transfer</string>
+    <string name="int_card_charging">Charging</string>
+    <string name="int_card_notification">Notification</string>
+    <string name="int_card_system">System event</string>
+
+    <string name="int_system_title">System events</string>
+    <string name="int_system_hint">Choose which system changes show a card.</string>
+    <string name="int_system_wifi">Wi-Fi</string>
+    <string name="int_system_bluetooth">Bluetooth</string>
+    <string name="int_system_hotspot">Hotspot</string>
+    <string name="int_system_vpn">VPN</string>
+    <string name="int_system_usb">USB</string>
+    <string name="int_system_airplane">Airplane mode</string>
+    <string name="int_system_ringer">Ringer mode</string>
+    <string name="int_system_dnd">Do Not Disturb</string>
+
+    <string name="int_lock_title">Lock screen</string>
+    <string name="int_lock_hide">Hide private notification content on the lock screen</string>
+    <string name="int_lock_hint">When on, private notifications show a generic title and no text while the device is locked.</string>
+
+    <string name="int_perm_missing">Permission needed</string>
+    <string name="int_perm_grant">Grant</string>
+    <string name="int_perm_open_settings">Open settings</string>
+    <string name="int_perm_later">Not now</string>
+    <string name="int_perm_dialog_title">Permission needed</string>
+    <string name="int_perm_phone_state">Reading the phone state lets the Call card know when a call is ringing, active or ended. Without it the Call card cannot appear.</string>
+    <string name="int_perm_contacts">Reading contacts lets the Call card show the caller\'s name instead of only a number. This is optional.</string>
+    <string name="int_perm_listener">Media cards need notification access so the app can read the current media session. Without it the Media card cannot appear.</string>
+    <string name="int_perm_bluetooth">Bluetooth events need the nearby devices permission to show the name of the connected device. Without it Bluetooth events cannot show a device name.</string>
+    <string name="int_perm_label_phone_state">Phone state</string>
+    <string name="int_perm_label_contacts">Contacts (optional)</string>
+    <string name="int_perm_label_listener">Notification access</string>
+    <string name="int_perm_label_bluetooth">Nearby devices</string>
+</resources>

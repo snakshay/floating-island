@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures_title">Gestures</string>
+    <string name="gestures_assign_title">Gesture actions</string>
+    <string name="gestures_assign_hint">Choose what each gesture on the island does.</string>
+
+    <string name="gesture_tap">Tap</string>
+    <string name="gesture_long_press">Long press</string>
+    <string name="gesture_swipe_left">Swipe left</string>
+    <string name="gesture_swipe_right">Swipe right</string>
+    <string name="gesture_swipe_down">Swipe down</string>
+
+    <string name="gesture_action_none">Do nothing</string>
+    <string name="gesture_action_expand">Expand</string>
+    <string name="gesture_action_launch_app">Launch app</string>
+    <string name="gesture_action_screenshot">Screenshot</string>
+    <string name="gesture_action_torch">Toggle flashlight</string>
+    <string name="gesture_action_assistant">Open assistant</string>
+    <string name="gesture_action_dismiss">Dismiss</string>
+    <string name="gesture_action_quick_controls">Quick controls</string>
+
+    <string name="gesture_screenshot_unavailable">Unavailable. Turn on the accessibility service first.</string>
+    <string name="gesture_screenshot_needs_accessibility">Screenshot does nothing until the accessibility service is on.</string>
+    <string name="gesture_action_picker_description">%1$s action: %2$s. Double tap to change.</string>
+
+    <string name="gesture_launch_app_label">App to launch: %1$s</string>
+    <string name="gesture_launch_app_none">none chosen</string>
+    <string name="gesture_launch_app_choose">Choose app</string>
+    <string name="gesture_launch_app_missing">Launch app does nothing until you choose an app.</string>
+    <string name="gesture_launch_app_dialog_title">Choose app</string>
+    <string name="gesture_launch_app_dialog_empty">No launchable apps found.</string>
+    <string name="gesture_launch_app_dialog_cancel">Cancel</string>
+
+    <string name="haptics_title">Haptic feedback</string>
+    <string name="haptics_toggle">Vibrate on gestures</string>
+    <string name="haptics_pattern_title">Vibration pattern</string>
+    <string name="haptics_preview">Preview</string>
+    <string name="haptics_preview_description">Preview %1$s pattern</string>
+    <string name="haptic_pattern_tick">Tick</string>
+    <string name="haptic_pattern_click">Click</string>
+    <string name="haptic_pattern_double_click">Double click</string>
+    <string name="haptic_pattern_heavy">Heavy</string>
+</resources>

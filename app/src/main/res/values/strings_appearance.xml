@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ap_section_portrait">Portrait layout</string>
+    <string name="ap_section_landscape">Landscape layout</string>
+    <string name="ap_section_colors">Colors</string>
+    <string name="ap_section_shape">Shape and opacity</string>
+    <string name="ap_section_theme">Theme</string>
+    <string name="ap_section_animation">Animation</string>
+    <string name="ap_width">Width: %1$s</string>
+    <string name="ap_height">Height: %1$s</string>
+    <string name="ap_offset_x">Horizontal position: %1$d px</string>
+    <string name="ap_offset_y">Vertical position: %1$d px</string>
+    <string name="ap_auto_size">Auto</string>
+    <string name="ap_size_px">%1$d px</string>
+    <string name="ap_alignment">Alignment</string>
+    <string name="ap_align_left">Left</string>
+    <string name="ap_align_center">Center</string>
+    <string name="ap_align_right">Right</string>
+    <string name="ap_background">Background color</string>
+    <string name="ap_content">Content color</string>
+    <string name="ap_outline_color">Outline color</string>
+    <string name="ap_hex_label">Hex (RRGGBB)</string>
+    <string name="ap_swatch_desc">Color %1$s</string>
+    <string name="ap_opacity">Opacity: %1$d%%</string>
+    <string name="ap_outline">Outline: %1$d dp</string>
+    <string name="ap_corner">Corner radius: %1$d dp</string>
+    <string name="ap_theme_system">System</string>
+    <string name="ap_theme_light">Light</string>
+    <string name="ap_theme_dark">Dark</string>
+    <string name="ap_anim_style">Animation style</string>
+    <string name="ap_anim_smooth">Smooth</string>
+    <string name="ap_anim_bouncy">Bouncy</string>
+    <string name="ap_anim_snappy">Snappy</string>
+    <string name="ap_speed">Animation speed: %1$s×</string>
+    <string name="ap_auto_collapse">Auto-collapse</string>
+    <string name="ap_auto_collapse_after">Collapse after %1$d s</string>
+</resources>

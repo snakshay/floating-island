@@ -100,7 +100,7 @@ internal fun NotificationCard(
         return
     }
 
-    val actions = if (redacted) emptyList() else NotificationActions.visible(c.actions)
+    val actions = if (redacted) emptyList<ActionInfo>() else NotificationActions.visible(c.actions)
     val replyAction = actions.firstOrNull { it.acceptsReply }
     var replying by remember(eventKey) { mutableStateOf(false) }
     val dismissThresholdPx = with(LocalDensity.current) { 48.dp.toPx() }
@@ -224,7 +224,11 @@ internal fun MediaCard(c: CardContent.Media, expanded: Boolean, fg: Color, callb
         }
         LinearFill(
             fraction, AccentGreen,
-            onSeek = if (c.durationMs > 0) { f -> callbacks.onSeekTo((f * c.durationMs).toLong()) } else null,
+            onSeek = if (c.durationMs > 0) {
+                { f: Float -> callbacks.onSeekTo((f * c.durationMs).toLong()) }
+            } else {
+                null
+            },
         )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             CardText(DurationFormat.format(pos / 1000), fg.copy(alpha = 0.7f), size = 11.sp)

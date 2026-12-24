@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notifications screen (task 14.5) and the reusable app picker -->
+    <string name="notif_allow_title">Apps shown on the island</string>
+    <string name="notif_allow_hint">Only notifications from the selected apps appear on the island.</string>
+    <string name="notif_allow_count">%1$d selected</string>
+    <string name="notif_style_title">Notification style</string>
+    <string name="notif_style_compact">Compact</string>
+    <string name="notif_style_expanded">Expanded</string>
+    <string name="notif_duration_title">Display duration</string>
+    <string name="notif_duration_value">%1$d seconds</string>
+    <string name="notif_filters_title">Filters</string>
+    <string name="notif_filter_silent">Ignore silent notifications</string>
+    <string name="notif_filter_low_priority">Ignore low-priority notifications</string>
+    <string name="notif_send_test">Send test</string>
+    <string name="notif_send_test_hint">Shows a sample notification on the island.</string>
+    <string name="notif_excluded_title">Hide the island in these apps</string>
+    <string name="notif_excluded_hint">The island hides while one of these apps is in the foreground.</string>
+    <string name="notif_excluded_unavailable">Unavailable until the accessibility helper is turned on. It is optional and off by default.</string>
+    <string name="notif_excluded_open_accessibility">Open accessibility settings</string>
+
+    <string name="app_picker_search">Search apps</string>
+    <string name="app_picker_clear">Clear search</string>
+    <string name="app_picker_loading">Loading apps</string>
+    <string name="app_picker_empty">No apps found</string>
+</resources>

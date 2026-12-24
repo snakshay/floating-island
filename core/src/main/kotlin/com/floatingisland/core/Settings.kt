@@ -72,4 +72,6 @@ data class Settings(
     val system: Set<SystemKind> = SystemKind.entries.toSet(),
     val hideOnLockScreen: Boolean = true,
     val excludedApps: Set<String> = emptySet(),
+    /** Package opened by the LaunchApp gesture action. Null when none is chosen. */
+    val launchPackage: String? = null,
 )

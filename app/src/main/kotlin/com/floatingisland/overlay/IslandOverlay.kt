@@ -48,7 +48,6 @@ import com.floatingisland.core.Gesture
 import com.floatingisland.core.HapticSettings
 import com.floatingisland.core.IslandState
 import com.floatingisland.haptics.Haptics
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 /** Distance in dp a finger must travel to count as a swipe. */

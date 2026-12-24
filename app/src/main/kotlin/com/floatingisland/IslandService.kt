@@ -24,6 +24,8 @@ import com.floatingisland.sources.RecordingSource
 import com.floatingisland.sources.SystemEventSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
@@ -49,6 +51,11 @@ class IslandService : Service() {
     private lateinit var recording: RecordingSource
     private lateinit var systemEvents: SystemEventSource
     private lateinit var controller: IslandController
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    @Volatile
+    private var launchPackage: String? = null
 
     private var working = false
     private var destroyed = false
@@ -76,7 +83,9 @@ class IslandService : Service() {
             graph = graph,
             mediaSource = mediaSource,
             onOverlayPermissionLost = ::onOverlayPermissionLost,
+            launchPackage = { launchPackage },
         )
+        scope.launch { graph.settings.settings.collect { launchPackage = it.launchPackage } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -118,6 +127,7 @@ class IslandService : Service() {
             } catch (_: IllegalArgumentException) {
             }
         }
+        scope.cancel()
         stopWork()
         if (activeSystemEvents === systemEvents) activeSystemEvents = null
         super.onDestroy()
@@ -170,11 +180,9 @@ class IslandService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        // The launcher intent avoids a compile-time dependency on the activity class.
-        val launch = packageManager.getLaunchIntentForPackage(packageName)
-        val open = launch?.let {
-            PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        }
+        val launch = android.content.Intent(this, MainActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val open = PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_phone_android)
             .setContentTitle(getString(R.string.service_notification_title))

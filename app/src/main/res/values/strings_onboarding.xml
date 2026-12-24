@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding (task 14.2) -->
+    <string name="onboarding_step_counter">Step %1$d of %2$d</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_skip">Skip for now</string>
+    <string name="onboarding_finish">Finish</string>
+    <string name="onboarding_granted">Granted</string>
+    <string name="onboarding_not_granted">Not granted yet</string>
+
+    <string name="onboarding_welcome_title">Welcome to Floating Island</string>
+    <string name="onboarding_welcome_body">Floating Island shows notifications, music, calls and more in a small island around your camera cutout. Next, we explain each permission before Android asks for it. Everything stays on your device.</string>
+
+    <string name="onboarding_overlay_title">Draw over other apps</string>
+    <string name="onboarding_overlay_body">The island is a small window drawn on top of other apps. Android needs your approval for this. On the next screen, find Floating Island and switch on the permission.</string>
+    <string name="onboarding_overlay_action">Open overlay settings</string>
+
+    <string name="onboarding_listener_title">Notification access</string>
+    <string name="onboarding_listener_body">To show incoming notifications in the island, Android must let Floating Island read them. Notifications are processed on your device and never sent anywhere. On the next screen, switch on Floating Island.</string>
+    <string name="onboarding_listener_action">Open notification access</string>
+
+    <string name="onboarding_post_title">Allow the status notification</string>
+    <string name="onboarding_post_body">Android requires a small notification while the island runs. You can hide it later from system settings. Without it the island still works, but Android may show less about it.</string>
+    <string name="onboarding_post_action">Allow notifications</string>
+    <string name="onboarding_post_denied_hint">Permission was denied. You can allow it later in the app settings.</string>
+    <string name="onboarding_post_open_settings">Open app settings</string>
+
+    <string name="onboarding_battery_title">Keep the island running</string>
+    <string name="onboarding_battery_body">Some phones stop background apps to save battery. Excluding Floating Island from battery optimization keeps the island reliable. This is optional.</string>
+    <string name="onboarding_battery_action">Allow in background</string>
+
+    <string name="onboarding_accessibility_title">Accessibility helper (optional)</string>
+    <string name="onboarding_accessibility_body">The helper lets Floating Island take screenshots from a gesture and hide the island in apps you choose. Everything else works without it.</string>
+    <string name="onboarding_accessibility_disclosure_title">What the helper accesses</string>
+    <string name="onboarding_accessibility_disclosure_body">The helper sees which app is in the foreground and can trigger the system screenshot action. It does not read the text on your screen, the content of your apps or what you type. No data leaves your device.</string>
+    <string name="onboarding_accessibility_consent">I understand and agree to enable the accessibility helper</string>
+    <string name="onboarding_accessibility_action">Open accessibility settings</string>
+
+    <string name="onboarding_done_title">You are ready</string>
+    <string name="onboarding_done_body">You can change any of this later from Home. Turn on the island there when you are ready.</string>
+    <string name="onboarding_done_overlay_missing">The overlay permission is still missing. The island cannot be switched on until you grant it from Home.</string>
+</resources>

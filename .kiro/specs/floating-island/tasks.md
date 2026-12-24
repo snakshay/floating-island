@@ -202,32 +202,32 @@ Tasks marked with `*` are optional and can be skipped for a faster first build. 
     - Launch app, torch, assistant, expand, dismiss and screenshot. The accessibility service handles screenshots and foreground-package events and stays off by default.
     - _Requirements: 15.3, 15.4, 15.5, 15.6, 15.7_
 
-- [ ] 13. Checkpoint: app code compiles on the build machine
+- [x] 13. Checkpoint: app code compiles on the build machine
   - Ask the user to run `gradlew assembleDebug` on the build machine and report compile errors. Fix every reported error before continuing.
 
-- [ ] 14. Settings screens
-  - [ ] 14.1 Implement the navigation shell and theme
+- [x] 14. Settings screens
+  - [x] 14.1 Implement the navigation shell and theme
     - `sealed interface Screen`, bottom or rail navigation, Material 3 theme with light, dark, system and dynamic color.
     - _Requirements: 19.2, 19.3, 23.1_
-  - [ ] 14.2 Implement onboarding and the permission helper
+  - [x] 14.2 Implement onboarding and the permission helper
     - Stepwise explanation before each system permission screen, status refresh on return, accessibility disclosure with required consent, `POST_NOTIFICATIONS` before the first service start on Android 13 and later.
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5, 22.7, 22.8_
-  - [ ] 14.3 Implement the Home screen
+  - [x] 14.3 Implement the Home screen
     - Master toggle (disabled without the overlay permission), live preview built from the real `IslandOverlay` composable, permission status rows, battery-optimization button, maker-specific background instructions.
     - _Requirements: 18.4, 22.6, 23.1, 23.2, 23.3, 24.6, 24.7_
-  - [ ] 14.4 Implement the Appearance screen
+  - [x] 14.4 Implement the Appearance screen
     - Size, position, alignment sliders for portrait and landscape, colors, opacity, outline, corner radius, theme mode, animation style, speed and auto-collapse.
     - _Requirements: 1.3, 1.7, 19.1, 19.2, 19.4, 20.2, 20.3, 20.5, 23.4_
-  - [ ] 14.5 Implement the Notifications screen
+  - [x] 14.5 Implement the Notifications screen
     - Searchable app picker for the Allow_List, style, display duration, filters, "Send test" button. Excluded_App_List editor (unavailable without accessibility).
     - _Requirements: 4.11, 18.1, 23.5, 23.9, 23.10_
-  - [ ] 14.6 Implement the Integrations screen
+  - [x] 14.6 Implement the Integrations screen
     - Card enable switches, drag-and-drop reorder through `ListReorder`, per-card preview button, system event toggles, permission explanation when enabling a card that needs one, lock-screen option.
     - _Requirements: 13.3, 17.1, 17.2, 17.3, 17.4, 18.2, 21.1, 23.6_
-  - [ ] 14.7 Implement the Gestures screen
+  - [x] 14.7 Implement the Gestures screen
     - Gesture-to-action assignment, haptic toggle, pattern picker with preview, hidden when there is no vibrator, screenshot marked unavailable without accessibility.
     - _Requirements: 15.1, 15.7, 16.2, 16.3, 16.4, 23.7_
-  - [ ] 14.8 Implement the About screen
+  - [x] 14.8 Implement the About screen
     - Version, licence, full privacy policy text, feedback through an email intent.
     - _Requirements: 23.8, 26.9_
 

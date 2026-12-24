@@ -103,8 +103,9 @@ class GestureActions(
     }
 
     private fun findTorchId(): String? = try {
-        cameraManager?.cameraIdList?.firstOrNull { id ->
-            val c = cameraManager.getCameraCharacteristics(id)
+        val manager = cameraManager
+        manager?.cameraIdList?.firstOrNull { id ->
+            val c = manager.getCameraCharacteristics(id)
             c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&
                 c.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
         }

@@ -202,7 +202,7 @@ class IslandNotificationListener : NotificationListenerService() {
         var importance = NotificationInfo.IMPORTANCE_DEFAULT
         var silent = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val ranking = Ranking()
+            val ranking = NotificationListenerService.Ranking()
             if (currentRanking?.getRanking(sbn.key, ranking) == true) {
                 importance = ranking.importance
                 val channel = ranking.channel

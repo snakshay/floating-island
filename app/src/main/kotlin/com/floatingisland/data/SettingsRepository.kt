@@ -81,6 +81,8 @@ class SettingsRepository private constructor(private val store: DataStore<Prefer
 
     suspend fun setExcludedApps(apps: Set<String>) = update { it.copy(excludedApps = apps) }
 
+    suspend fun setLaunchPackage(pkg: String?) = update { it.copy(launchPackage = pkg) }
+
     /** Clears all stored settings. */
     suspend fun reset() {
         store.edit { it.clear() }

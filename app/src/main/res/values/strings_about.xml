@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_version_label">Version</string>
+    <string name="about_version_format">%1$s (build %2$d)</string>
+    <string name="about_version_unknown">Unknown</string>
+
+    <string name="about_licence_title">Licence</string>
+    <string name="about_licence_summary">Floating Island is free software licensed under the Apache License, Version 2.0. You may use, copy, modify and distribute it under the terms of that licence. It is provided \"as is\", without warranties or conditions of any kind. The full licence text is in the LICENSE file of the source distribution.</string>
+    <string name="about_dependencies_title">Third-party software</string>
+    <string name="about_dependencies_list">androidx.core: Apache-2.0\nandroidx.activity:activity-compose: Apache-2.0\nandroidx.lifecycle:lifecycle-runtime-compose: Apache-2.0\nandroidx.compose.ui: Apache-2.0\nandroidx.compose.foundation: Apache-2.0\nandroidx.compose.material3: Apache-2.0\nandroidx.compose.animation: Apache-2.0\nandroidx.datastore:datastore-preferences: Apache-2.0\norg.jetbrains.kotlinx:kotlinx-coroutines-android: Apache-2.0\nKotlin standard library: Apache-2.0\nMaterial Symbols vector icons: Apache-2.0 (Google)</string>
+
+    <string name="about_privacy_title">Privacy policy</string>
+
+    <string name="about_feedback_title">Feedback</string>
+    <string name="about_feedback_button">Send feedback by email</string>
+    <string name="about_feedback_address">feedback@floatingisland.example</string>
+    <string name="about_feedback_subject">Floating Island feedback</string>
+    <string name="about_feedback_body">Version: %1$s\nAndroid: %2$s\n\n</string>
+    <string name="about_feedback_no_app">No email app is installed.</string>
+</resources>
